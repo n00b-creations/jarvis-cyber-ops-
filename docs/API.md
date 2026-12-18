@@ -1,16 +1,27 @@
-# Local API Reference
+# API Reference
 
-Base URL: http://127.0.0.1:8765. Intended for a local user session only.
+All endpoints bind to the local loopback API. Host inspection endpoints are read-only. Agent and lab approvals record plans only; they never execute commands or provision resources.
 
-| Method | Path | Purpose | Current effect |
-|---|---|---|---|
-| GET | /health | Health and capability mode | Status only |
-| GET | /api/v1/host/compatibility | OS, desktop, and service observations | Read-only inspection |
-| GET | /api/v1/host/inventory | Fixed allowlist binary presence | Read-only inspection |
-| GET | /api/v1/agents | Specialist role registry | Static metadata |
-| POST | /api/v1/tasks | Submit typed task proposal | Persists plan only |
-| GET | /api/v1/tasks | List proposals | Reads local SQLite |
-| POST | /api/v1/tasks/{id}/approve | Approve exact proposal digest | Records approval only |
-| GET | /api/v1/tasks/{id}/audit | Task audit history | Reads local SQLite |
+## Health and host
+- `GET /health`
+- `GET /api/v1/host/compatibility`
+- `GET /api/v1/host/inventory`
 
-No endpoint runs a shell command, starts a scan, launches a tool, or changes host configuration. Approval is not execution authorization.
+## AI orchestration
+- `GET /api/v1/agents`
+- `POST /api/v1/tasks`
+- `GET /api/v1/tasks`
+- `POST /api/v1/tasks/{id}/approve`
+- `GET /api/v1/tasks/{id}/audit`
+
+## Isolated labs
+- `GET /api/v1/labs/profiles`
+- `GET /api/v1/labs`
+- `POST /api/v1/labs`
+- `POST /api/v1/labs/{id}/approve`
+- `POST /api/v1/labs/{id}/cleanup`
+- `POST /api/v1/labs/{id}/evidence`
+- `GET /api/v1/labs/{id}/evidence`
+- `GET /api/v1/labs/{id}/audit`
+
+Lab endpoints are a plan and metadata registry only. Podman and VM adapters are disabled. Evidence endpoints store metadata only, not files.
