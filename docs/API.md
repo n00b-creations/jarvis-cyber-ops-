@@ -15,6 +15,7 @@ All endpoints bind to the local loopback API. Host inspection endpoints are read
 - `GET /api/v1/tasks/{id}/audit`
 
 ## Isolated labs
+- `GET /api/v1/labs/runtime/podman` — read-only Podman capability inspection
 - `GET /api/v1/labs/profiles`
 - `GET /api/v1/labs`
 - `POST /api/v1/labs`
