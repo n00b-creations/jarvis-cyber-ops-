@@ -16,7 +16,8 @@ All endpoints bind to the local loopback API. Host inspection endpoints are read
 
 ## Isolated labs
 - `GET /api/v1/labs/runtime/podman` — read-only Podman capability inspection
-- `GET /api/v1/labs/runtime/preflight` — read-only isolation preflight (host/process indicators only)\n- `GET /api/v1/labs/runtime/adapter` — disabled Podman adapter capability manifest
+- `GET /api/v1/labs/runtime/preflight` — read-only isolation preflight (host/process indicators only)
+- `GET /api/v1/labs/runtime/adapter` — disabled Podman adapter capability manifest
 - `GET /api/v1/labs/profiles`
 - `GET /api/v1/labs`
 - `POST /api/v1/labs`
