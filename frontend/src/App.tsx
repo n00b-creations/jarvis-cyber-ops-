@@ -72,7 +72,7 @@ export default function App() {
           <Icon size={17}/><span>{label}</span>
         </button>)}
       </nav>
-      <div className="sidebar-foot"><span className="pulse"/> LOCAL SESSION<br/>FOUNDATION BUILD 0.1.0</div>
+      <div className="sidebar-foot"><span className="pulse"/> LOCAL SESSION<br/>FOUNDATION BUILD 0.3.0</div>
     </aside>
 
     <main className="main">
@@ -126,7 +126,7 @@ export default function App() {
         </article>
       </section>
       </>}
-      <footer>JARVIS CYBER OPERATIONS · 0.2.0 · PLAN-ONLY AGENT WORKFLOWS</footer>
+      <footer>JARVIS CYBER OPERATIONS · 0.3.0 · ISOLATED LAB POLICY FOUNDATION</footer>
     </main>
   </div>;
 }
