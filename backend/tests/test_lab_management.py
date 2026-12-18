@@ -89,7 +89,7 @@ class LabManagementTests(unittest.TestCase):
         self.assertFalse(saved["bytes_stored"])
         self.assertEqual(len(lab_evidence(plan["id"])), 1)
         with self.assertRaisesRegex(ValueError, "not assigned"):
-            add_evidence_manifest(plan["id"], evidence.model_copy(update={"collected_by": "dfir-analyst"}))
+            add_evidence_manifest(plan["id"], evidence.model_copy(update={"collected_by": "red-team-planner"}))
 
     def test_rejects_path_traversal_in_evidence_filename(self):
         with self.assertRaises(Exception):
