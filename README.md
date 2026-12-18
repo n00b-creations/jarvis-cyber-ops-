@@ -386,7 +386,8 @@ LLM provider integration, dynamic agent spawning, inter-agent messaging, tool ex
 
 The Labs workspace now provides a profile catalog and plan-only lifecycle registry for rootless Podman and disposable VM environments.
 
-- Rootless Podman and disposable VM profile contracts; runtime adapters remain disabled.
+- Rootless Podman and disposable VM profile contracts; runtime provisioning adapters remain disabled.
+- Read-only Podman probe reports version, rootless metadata, and reported security features; it performs no runtime mutations.
 - Deny-all network policy only; no host networking, host mounts, devices, capabilities, privileged mode, or port forwarding.
 - Bounded resource requests: 1–4 CPU, 512–8192 MiB RAM, 2–40 GiB disk, and 15–240 minute planned TTL.
 - Human approval is SHA-256-bound to the exact canonical lab proposal.
