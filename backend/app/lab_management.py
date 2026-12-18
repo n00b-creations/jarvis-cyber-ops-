@@ -174,6 +174,8 @@ def validate_lab_proposal(proposal: LabProposal) -> None:
     for agent_id in proposal.assigned_agents:
         if agent_id not in AGENT_BY_ID:
             raise ValueError("Unknown agent assignment")
+        if agent_id not in AGENT_LAB_ROLES:
+            raise ValueError(f"Agent is not permitted in isolated labs: {agent_id}")
     # A lab request is only a proposal. The operator's authorization statement is
     # recorded for review; it is not independently verified by this local service.
     if proposal.network_policy != "deny_all":
