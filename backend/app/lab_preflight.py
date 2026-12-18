@@ -104,8 +104,8 @@ def inspect_lab_isolation() -> dict[str, Any]:
         if subgid else "No readable non-empty subordinate GID range was found for the current user.",
     ))
 
-    current_net = _read("/proc/self/ns/net")
-    init_net = _read("/proc/1/ns/net")
+    current_net = _link("/proc/self/ns/net")
+    init_net = _link("/proc/1/ns/net")
     net_separate = (current_net != init_net) if current_net is not None and init_net is not None else None
     checks.append(_check(
         "current_process_network_namespace", _status(net_separate),
