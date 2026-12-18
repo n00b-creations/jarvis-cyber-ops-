@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AgentWorkspace from "./AgentWorkspace";
 import {
   Activity, Bot, Bug, Cpu, FileText, Gauge, HardDrive, LayoutDashboard,
   LockKeyhole, Network, RefreshCw, Search, Server, Settings, ShieldCheck,
@@ -81,6 +82,7 @@ export default function App() {
 
       {error && <div className="notice" role="alert"><AlertTriangle size={17}/>{error}</div>}
 
+      {active === "AI Agents" ? <AgentWorkspace /> : <>
       <section className="hero">
         <div><span className="eyebrow">MISSION CONTROL / LOCAL STATUS</span><h2>Clarity across<br/><em>every operation.</em></h2>
           <p>One operational workspace for host visibility, investigation planning, and controlled security workflows. The current build is read-only by design.</p>
@@ -122,7 +124,8 @@ export default function App() {
           {["Rootless container adapter", "VM laboratory", "AI task orchestration", "Voice interface", "Native Kodachi dashboard tab"].map(item => <div className="service" key={item}><span>{item}</span><b className="unknown">PLANNED</b></div>)}
         </article>
       </section>
-      <footer>JARVIS CYBER OPERATIONS · 0.1.0 · NO PRIVILEGED ACTIONS ENABLED</footer>
+      </>}
+      <footer>JARVIS CYBER OPERATIONS · 0.2.0 · PLAN-ONLY AGENT WORKFLOWS</footer>
     </main>
   </div>;
 }
