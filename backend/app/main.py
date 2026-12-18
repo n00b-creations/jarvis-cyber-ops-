@@ -8,6 +8,7 @@ from app.orchestration import (
 )
 from app.podman_inspector import inspect_podman
 from app.lab_preflight import inspect_lab_isolation
+from app.runtime_adapter import get_podman_adapter_manifest
 from app.lab_management import (
     LAB_PROFILES, LabProposal, LabApproval, CleanupRequest, EvidenceManifest,
     create_lab_plan, list_labs, approve_lab_plan, request_cleanup_plan,
@@ -92,6 +93,11 @@ def podman_runtime_inspection():
 @app.get("/api/v1/labs/runtime/preflight")
 def lab_runtime_preflight():
     return inspect_lab_isolation()
+
+
+@app.get("/api/v1/labs/runtime/adapter")
+def lab_runtime_adapter_manifest():
+    return get_podman_adapter_manifest()
 
 
 @app.get("/api/v1/labs/profiles")
