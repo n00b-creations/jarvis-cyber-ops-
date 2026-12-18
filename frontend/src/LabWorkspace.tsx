@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, FlaskConical, LockKeyhole, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
 
 const API = "http://127.0.0.1:8765";
+type AdapterManifest = { adapter_id: string; runtime: string; adapter_version: string; enabled: false; inspection_only: true; lifecycle_status: "disabled"; network_isolation: "unverified"; rootless_enforcement: "unverified"; resource_limit_enforcement: "unverified"; cleanup_verification: "unavailable" };
 type Preflight = { overall_status: "ready" | "blocked" | "unknown"; checks: { id: string; status: "pass" | "fail" | "unknown"; detail: string }[]; limitations: string[] };
 type Lab = {
   id: string;
@@ -22,6 +23,7 @@ export default function LabWorkspace() {
   const [message, setMessage] = useState("");
   const [preflight, setPreflight] = useState<Preflight | null>(null);
   const [preflightBusy, setPreflightBusy] = useState(false);
+  const [adapterManifest, setAdapterManifest] = useState<AdapterManifest | null>(null);
 
   async function refresh() {
     try {
@@ -34,7 +36,17 @@ export default function LabWorkspace() {
     }
   }
 
-  useEffect(() => { void refresh(); }, []);
+  async function refreshAdapterManifest() {
+    try {
+      const response = await fetch(`${API}/api/v1/labs/runtime/adapter`);
+      if (!response.ok) throw new Error("Adapter manifest unavailable");
+      setAdapterManifest(await response.json() as AdapterManifest);
+    } catch {
+      setAdapterManifest(null);
+    }
+  }
+
+  useEffect(() => { void refresh(); void refreshAdapterManifest(); }, []);
 
   async function runPreflight() {
     setPreflightBusy(true); setMessage("");
@@ -112,6 +124,21 @@ export default function LabWorkspace() {
       <span className="lab-lock"><LockKeyhole size={14}/> NO HOST EXECUTION</span>
     </div>
     {message && <div className="lab-message" role="status">{message}</div>}
+    <article className="panel lab-adapter-manifest">
+      <div className="panel-head"><div><span className="eyebrow">RUNTIME ADAPTER CONTRACT</span><h3>Podman adapter status</h3></div><span className="lab-adapter-disabled">LIFECYCLE DISABLED</span></div>
+      {adapterManifest ? <>
+        <div className="lab-adapter-facts"><span>Adapter: <b>{adapterManifest.adapter_id}</b></span><span>Version: <b>{adapterManifest.adapter_version}</b></span><span>Runtime: <b>{adapterManifest.runtime}</b></span></div>
+        <div className="lab-preflight-grid">
+          {[
+            ["Network isolation", adapterManifest.network_isolation],
+            ["Rootless enforcement", adapterManifest.rootless_enforcement],
+            ["Resource enforcement", adapterManifest.resource_limit_enforcement],
+            ["Cleanup verification", adapterManifest.cleanup_verification],
+          ].map(([label, status]) => <div className="lab-adapter-check" key={label}><b>{label}</b><span>{status.toUpperCase()}</span></div>)}
+        </div>
+      </> : <p className="muted-note">Adapter manifest unavailable. Runtime remains disabled.</p>}
+      <p className="muted-note">The adapter validates a future specification only. It does not invoke Podman, create containers, or enforce these controls.</p>
+    </article>
     <article className="panel lab-preflight">
       <div className="panel-head">
         <div><span className="eyebrow">HOST ISOLATION OBSERVATIONS</span><h3>Runtime preflight</h3></div>
@@ -151,7 +178,7 @@ export default function LabWorkspace() {
           )}
         </div>
         <div className="lab-policy">
-          <b><ShieldAlert size={14}/> Enforced policy contract</b>
+          <b><ShieldAlert size={14}/> Required policy contract · not runtime-enforced</b>
           <span>Network: deny all · CPU: 2 · RAM: 2 GiB · Disk: 10 GiB · TTL: 60 min</span>
           <span>No host networking, mounts, devices, port forwards, capabilities or privileged mode.</span>
         </div>
