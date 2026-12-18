@@ -1,0 +1,128 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  Activity, Bot, Bug, Cpu, FileText, Gauge, HardDrive, LayoutDashboard,
+  LockKeyhole, Network, RefreshCw, Search, Server, Settings, ShieldCheck,
+  Terminal, Workflow, Wifi, AlertTriangle
+} from "lucide-react";
+
+type Host = {
+  os?: { pretty_name: string; kernel: string; architecture: string; codename: string };
+  compatibility?: Record<string, boolean | string>;
+  services?: Record<string, string>;
+  inspection_mode?: string;
+};
+type Tool = { binary: string; purpose: string; installed: boolean; path: string };
+
+const API = "http://127.0.0.1:8765";
+const nav = [
+  ["Mission Control", LayoutDashboard], ["Red Team", Bug], ["Blue Team", ShieldCheck],
+  ["Purple Team", Workflow], ["OSINT", Search], ["DFIR", FileText],
+  ["AI Agents", Bot], ["Integrations", Network], ["Settings", Settings]
+] as const;
+
+export default function App() {
+  const [host, setHost] = useState<Host | null>(null);
+  const [tools, setTools] = useState<Tool[]>([]);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [active, setActive] = useState("Mission Control");
+
+  async function refresh() {
+    setBusy(true);
+    setError("");
+    try {
+      const [hostResponse, inventoryResponse] = await Promise.all([
+        fetch(`${API}/api/v1/host/compatibility`),
+        fetch(`${API}/api/v1/host/inventory`)
+      ]);
+      if (!hostResponse.ok || !inventoryResponse.ok) throw new Error("Local API returned an error.");
+      const hostData = await hostResponse.json() as Host;
+      const inventoryData = await inventoryResponse.json() as { tools: Tool[] };
+      setHost(hostData);
+      setTools(inventoryData.tools ?? []);
+    } catch {
+      setError("Local API unavailable. Start the FastAPI backend on 127.0.0.1:8765.");
+      setHost(null);
+      setTools([]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => { void refresh(); }, []);
+
+  const installed = useMemo(() => tools.filter(tool => tool.installed), [tools]);
+  const compat = host?.compatibility ?? {};
+  const checks = [
+    ["Debian family", compat.debian_family],
+    ["Debian 13 / Trixie", compat.debian_13_trixie],
+    ["Kodachi identity", compat.kodachi_detected],
+    ["XFCE session", compat.xfce_detected],
+    ["Cairo Dock", compat.cairo_dock_detected]
+  ];
+
+  return <div className="shell">
+    <aside className="sidebar">
+      <div className="brand"><div className="brand-mark">J</div><div><b>JARVIS</b><small>CYBER OPERATIONS</small></div></div>
+      <div className="nav-label">WORKSPACES</div>
+      <nav aria-label="Primary workspaces">
+        {nav.map(([label, Icon]) => <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => setActive(label)}>
+          <Icon size={17}/><span>{label}</span>
+        </button>)}
+      </nav>
+      <div className="sidebar-foot"><span className="pulse"/> LOCAL SESSION<br/>FOUNDATION BUILD 0.1.0</div>
+    </aside>
+
+    <main className="main">
+      <header className="topbar">
+        <div><span className="eyebrow">KODACHI LINUX 10 / USER-SPACE COMPANION</span><h1>{active}</h1></div>
+        <button className="refresh" onClick={() => void refresh()} disabled={busy}><RefreshCw size={15} className={busy ? "spin" : ""}/>{busy ? "Refreshing" : "Refresh host"}</button>
+      </header>
+
+      {error && <div className="notice" role="alert"><AlertTriangle size={17}/>{error}</div>}
+
+      <section className="hero">
+        <div><span className="eyebrow">MISSION CONTROL / LOCAL STATUS</span><h2>Clarity across<br/><em>every operation.</em></h2>
+          <p>One operational workspace for host visibility, investigation planning, and controlled security workflows. The current build is read-only by design.</p>
+          <div className="hero-tags"><span><LockKeyhole size={13}/> Read-only host access</span><span><Wifi size={13}/> Loopback API</span></div>
+        </div>
+        <div className="hero-orb"><div className="orb-core"><Bot size={43}/></div></div>
+      </section>
+
+      <section className="metrics">
+        <article className="metric"><span><Gauge size={14}/> HOST PROFILE</span><strong>{host?.os?.codename ?? "Unknown"}</strong><small>{host?.os?.pretty_name ?? "Waiting for local API"}</small></article>
+        <article className="metric"><span><HardDrive size={14}/> ALLOWLISTED TOOLS</span><strong>{installed.length}<small className="inline"> / {tools.length || "—"}</small></strong><small>Installed binaries detected</small></article>
+        <article className="metric"><span><Cpu size={14}/> EXECUTION ENGINES</span><strong className="amber">Disabled</strong><small>No host command runner is exposed</small></article>
+      </section>
+
+      <section className="grid">
+        <article className="panel wide">
+          <div className="panel-head"><div><span className="eyebrow">HOST INTEGRATION</span><h3>Compatibility inspection</h3></div><span className="tag">READ ONLY</span></div>
+          <div className="host-line"><div><b>{host?.os?.pretty_name ?? "Host not connected"}</b><small>{host?.os ? `${host.os.kernel} · ${host.os.architecture}` : "Waiting for local API"}</small></div><span className="tag neutral">{String(compat.status ?? "unknown").toUpperCase()}</span></div>
+          <div className="checks">{checks.map(([label, value]) => <div className="check" key={label}><span>{label}</span><b className={value === true ? "ok" : value === false ? "muted" : "unknown"}>{value === true ? "DETECTED" : value === false ? "NOT DETECTED" : "UNKNOWN"}</b></div>)}</div>
+          <p className="muted-note">A candidate result is not proof of full Kodachi compatibility. Validate on the actual Kodachi 10 desktop before enabling integrations.</p>
+        </article>
+
+        <article className="panel">
+          <div className="panel-head"><div><span className="eyebrow">NATIVE SERVICES</span><h3>Service visibility</h3></div><Server size={18}/></div>
+          {Object.entries(host?.services ?? {}).map(([name, state]) => <div className="service" key={name}><span>{name}</span><b className={state === "active" ? "ok" : "unknown"}>{state.toUpperCase()}</b></div>)}
+          {!host && <p className="muted-note">Service state appears after the local API connects.</p>}
+          <p className="muted-note">Inspection only. No service state is changed.</p>
+        </article>
+
+        <article className="panel wide">
+          <div className="panel-head"><div><span className="eyebrow">TOOL DISCOVERY</span><h3>Installed security tools</h3></div><Terminal size={18}/></div>
+          <div className="tool-grid">{installed.slice(0, 15).map(tool => <div className="tool" key={tool.binary}><span className="tool-dot"/><div><b>{tool.binary}</b><small>{tool.purpose}</small></div></div>)}</div>
+          {host && installed.length === 0 && <p className="muted-note">No allowlisted tools detected. This does not mean the host has no security tools.</p>}
+          {!host && <p className="muted-note">Tool inventory will appear when the local API connects.</p>}
+        </article>
+
+        <article className="panel">
+          <div className="panel-head"><div><span className="eyebrow">INTEGRATION STATUS</span><h3>Execution engines</h3></div><Activity size={18}/></div>
+          {["Rootless container adapter", "VM laboratory", "AI task orchestration", "Voice interface", "Native Kodachi dashboard tab"].map(item => <div className="service" key={item}><span>{item}</span><b className="unknown">PLANNED</b></div>)}
+        </article>
+      </section>
+      <footer>JARVIS CYBER OPERATIONS · 0.1.0 · NO PRIVILEGED ACTIONS ENABLED</footer>
+    </main>
+  </div>;
+}
