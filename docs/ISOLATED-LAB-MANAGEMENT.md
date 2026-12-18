@@ -40,6 +40,15 @@ The API accepts safe filenames, a SHA-256 digest, byte count, media type, and as
 
 Only `deny_all` is accepted. The profile records `host_network=false`, no port forwards, no host mounts, no privileged mode, no capabilities, and no devices. This is a declared future runtime contract, not a verified firewall or namespace state.
 
+## Read-only Podman capability probe
+
+`GET /api/v1/labs/runtime/podman` runs only these fixed, read-only commands when Podman is installed:
+
+- `podman version --format json`
+- `podman info --format json`
+
+The response reports executable availability, client version when parseable, rootless status, and Podman's reported seccomp/AppArmor/SELinux flags. Unknown values remain `unknown`; command failures and timeouts are reported without attempting remediation. This does not prove effective network isolation, user-namespace correctness, or sandbox safety. It never pulls images or creates/modifies runtime objects.
+
 ## API
 
 - `GET /api/v1/labs/profiles` — static profile catalog
