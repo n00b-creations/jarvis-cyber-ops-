@@ -89,6 +89,11 @@ def podman_runtime_inspection():
     return inspect_podman()
 
 
+@app.get("/api/v1/labs/runtime/preflight")
+def lab_runtime_preflight():
+    return inspect_lab_isolation()
+
+
 @app.get("/api/v1/labs/profiles")
 def lab_profiles():
     return {
