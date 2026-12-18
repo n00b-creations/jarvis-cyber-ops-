@@ -100,3 +100,19 @@ This is an operator-run test for a disposable, non-production Linux host—not a
 9. Integration tests on a disposable non-production host.
 10. Independent security review before enabling any execution adapter.
 11. Disposable Kodachi-compatible integration host with isolated test network, synthetic data, and explicit teardown evidence.
+
+
+## Phase 3B — Disposable-host verification harness (implemented, not executed)
+
+The opt-in integration suite now separates four checks:
+
+1. **Network isolation observation:** confirms Podman's configured network mode is `none`, no network attachments or published ports are present, and the container's `/proc/net/route` exposes no non-loopback route.
+2. **Read-only filesystem and mount boundary:** checks the read-only root filesystem, empty host bind list, and a fixed write-denial smoke test.
+3. **Resource configuration:** checks the runtime-reported memory, CPU, and PID limits plus dropped capabilities and no-new-privileges. This verifies configured values only; it does not perform stress testing or prove kernel enforcement under load.
+4. **Abnormal-stop cleanup:** starts a bounded long-running test container, force-stops it, removes it, and confirms that a subsequent inspect cannot find it.
+
+Every test requires both explicit disposable-host environment acknowledgements and a locally cached, digest-pinned image. The harness uses fixed argument arrays, `shell=False`, `--pull=never`, no host mounts, no published ports, and `--network=none`. Ordinary CI skips these tests.
+
+**Not established by this harness:** external-vantage network egress denial, DNS behavior beyond the container route-table observation, CPU/memory/PID behavior under adversarial load, disk quota enforcement, TTL expiry, cancellation through a supervisor, cleanup after daemon/host failure, signed evidence, or Kodachi 10 compatibility. No test result is claimed until an operator runs the suite on an approved disposable Kodachi-compatible host and retains its output.
+
+**Gate remains closed:** the production adapter is still disabled. Do not enable lifecycle methods based on configuration inspection alone. TTL supervision, cancellation, immutable runtime identity binding, signed lifecycle evidence, independent network verification, and security review remain required.
