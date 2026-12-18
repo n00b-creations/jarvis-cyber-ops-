@@ -334,3 +334,49 @@ No license is declared in this initial repository foundation. Until a license fi
 ---
 
 **Jarvis Cyber Operations** is a separate Kodachi companion project. It does not replace the existing Linux-Kodachi repository or the broader CYBER-OS project.
+
+
+## 12. AI agent orchestration foundation (v0.2.0)
+
+The first orchestration milestone is deliberately **plan-only**. Specialist roles are static capability contracts; they are not yet LLM-powered autonomous agents.
+
+### Specialist registry
+
+| Agent | Responsibility | Execution |
+|---|---|---|
+| Jarvis Coordinator | Task decomposition and routing | Disabled |
+| Red Team Planner | Authorized lab assessment planning | Disabled |
+| Blue Team Analyst | Defensive review and hardening recommendations | Disabled |
+| Purple Team Coordinator | Defensive validation planning | Disabled |
+| DFIR Analyst | Incident triage and evidence planning | Disabled |
+| OSINT Researcher | Lawful open-source research planning | Disabled |
+| DevSecOps Reviewer | Repository and pipeline review | Disabled |
+
+### Proposal and approval lifecycle
+
+1. A client submits a typed proposal with agent, task kind, title, objective, scope, and constraints.
+2. The API validates the specialist/task-kind pairing and the scope grammar.
+3. The proposal is stored in local SQLite with a canonical SHA-256 digest.
+4. The operator may approve the exact proposal by supplying the returned digest and explicit confirmation.
+5. Approval is recorded as `approved_plan_only`; it does not launch a tool, shell command, scan, or agent execution.
+
+Proposals expire for approval after 15 minutes. Supported scopes are `local-readonly` and a named `lab:<identifier>`. Lab identifiers are labels only; the current release does not provision or verify a lab.
+
+### Orchestration endpoints
+
+- `GET /api/v1/agents`
+- `POST /api/v1/tasks`
+- `GET /api/v1/tasks`
+- `POST /api/v1/tasks/{id}/approve`
+- `GET /api/v1/tasks/{id}/audit`
+
+See [API reference](docs/API.md), [orchestration architecture](docs/architecture/agent-orchestration.md), and [security boundaries](docs/SECURITY-BOUNDARIES.md).
+
+### Local state
+
+The orchestration database defaults to `~/.local/state/jarvis-cyber-ops/orchestration.db`. Set `JARVIS_STATE_DIR` before starting the backend to choose another state directory. Do not place this database in Git.
+
+### Explicitly not implemented
+
+LLM provider integration, dynamic agent spawning, inter-agent messaging, tool execution, container/VM lifecycle management, voice control, and native Kodachi dashboard embedding remain future work. Approval is not execution authorization.
+
