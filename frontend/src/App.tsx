@@ -99,7 +99,7 @@ export default function App() {
         <article className="panel wide">
           <div className="panel-head"><div><span className="eyebrow">HOST INTEGRATION</span><h3>Compatibility inspection</h3></div><span className="tag">READ ONLY</span></div>
           <div className="host-line"><div><b>{host?.os?.pretty_name ?? "Host not connected"}</b><small>{host?.os ? `${host.os.kernel} · ${host.os.architecture}` : "Waiting for local API"}</small></div><span className="tag neutral">{String(compat.status ?? "unknown").toUpperCase()}</span></div>
-          <div className="checks">{checks.map(([label, value]) => <div className="check" key={label}><span>{label}</span><b className={value === true ? "ok" : value === false ? "muted" : "unknown"}>{value === true ? "DETECTED" : value === false ? "NOT DETECTED" : "UNKNOWN"}</b></div>)}</div>
+          <div className="checks">{checks.map(([label, value]) => <div className="check" key={String(label)}><span>{label}</span><b className={value === true ? "ok" : value === false ? "muted" : "unknown"}>{value === true ? "DETECTED" : value === false ? "NOT DETECTED" : "UNKNOWN"}</b></div>)}</div>
           <p className="muted-note">A candidate result is not proof of full Kodachi compatibility. Validate on the actual Kodachi 10 desktop before enabling integrations.</p>
         </article>
 
