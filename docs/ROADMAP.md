@@ -20,3 +20,12 @@ Push-to-talk before wake-word behavior; explicit consent and audio retention con
 
 ## Non-goals
 Unrestricted autonomous hacking, remote command-and-control, direct system modification, direct BlackArch package installation on Debian, and undocumented native dashboard embedding.
+
+
+## Phase 2A — Isolated lab policy foundation (v0.3.0)
+
+**Implemented:** static rootless Podman and disposable VM profile contracts; bounded resource request fields; deny-all network policy; assigned-agent allowlist; digest-bound human approval; plan-only cleanup intent; evidence manifest metadata; lab audit events.
+
+**Not implemented:** container/VM creation, network namespace or firewall enforcement, runtime quota enforcement, snapshots, TTL watchdog, cleanup execution, artifact byte storage, malware scanning, immutable evidence retention, or host integration validation. Runtime adapters remain disabled.
+
+Next gate: implement and independently test a rootless Podman inventory adapter in read-only mode, then design a separate provisioner behind a reviewed authorization boundary. Do not enable a runtime based solely on the profile metadata.
