@@ -1,0 +1,147 @@
+import { useEffect, useState } from "react";
+import { CheckCircle2, FlaskConical, LockKeyhole, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
+
+const API = "http://127.0.0.1:8765";
+type Lab = {
+  id: string;
+  status: string;
+  proposal_sha256: string;
+  proposal: { name: string; profile_id: string; purpose: string; cpu_limit: number; memory_mb: number; disk_gb: number; ttl_minutes: number; assigned_agents: string[] };
+};
+
+export default function LabWorkspace() {
+  const [labs, setLabs] = useState<Lab[]>([]);
+  const [name, setName] = useState("Blue Team Training");
+  const [profile, setProfile] = useState("podman-rootless");
+  const [purpose, setPurpose] = useState("defensive_training");
+  const [objective, setObjective] = useState("Create a disposable defensive training environment for local practice.");
+  const [authorization, setAuthorization] = useState("Operator confirms this is a personally controlled training environment.");
+  const [agents, setAgents] = useState(["blue-team-analyst", "dfir-analyst"]);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function refresh() {
+    try {
+      const response = await fetch(`${API}/api/v1/labs`);
+      if (!response.ok) throw new Error("Unable to load lab inventory");
+      const data = await response.json() as { labs: Lab[] };
+      setLabs(data.labs ?? []);
+    } catch {
+      setMessage("Local API unavailable. Start the backend on 127.0.0.1:8765.");
+    }
+  }
+
+  useEffect(() => { void refresh(); }, []);
+
+  async function createPlan() {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch(`${API}/api/v1/labs`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name, profile_id: profile, purpose, objective, authorization_basis: authorization,
+          assigned_agents: agents, cpu_limit: 2, memory_mb: 2048, disk_gb: 10,
+          ttl_minutes: 60, network_policy: "deny_all"
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Lab plan rejected");
+      setMessage(`Plan created: ${data.id}. Approval is plan-only; no runtime was started.`);
+      await refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Lab plan failed");
+    } finally { setBusy(false); }
+  }
+
+  async function approve(lab: Lab) {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch(`${API}/api/v1/labs/${lab.id}/approve`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proposal_sha256: lab.proposal_sha256, operator_confirmation: "I_APPROVE_THIS_LAB_PLAN" })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Approval failed");
+      setMessage(data.message);
+      await refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Approval failed");
+    } finally { setBusy(false); }
+  }
+
+  async function cleanup(lab: Lab) {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch(`${API}/api/v1/labs/${lab.id}/cleanup`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ operator_confirmation: "I_REQUEST_LAB_CLEANUP_PLAN" })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Cleanup plan failed");
+      setMessage(data.message);
+      await refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Cleanup plan failed");
+    } finally { setBusy(false); }
+  }
+
+  function toggleAgent(agent: string) {
+    setAgents(current => current.includes(agent) ? current.filter(item => item !== agent) : [...current, agent]);
+  }
+
+  return <section className="lab-workspace">
+    <div className="lab-banner">
+      <div className="lab-banner-icon"><FlaskConical size={23}/></div>
+      <div><span className="eyebrow">ISOLATED LAB CONTROL PLANE</span><h2>Build a safe range. <em>Keep the host out.</em></h2>
+        <p>Policy, inventory, approval and evidence manifests. Runtime adapters are deliberately disabled in this release.</p></div>
+      <span className="lab-lock"><LockKeyhole size={14}/> NO HOST EXECUTION</span>
+    </div>
+    {message && <div className="lab-message" role="status">{message}</div>}
+    <div className="lab-columns">
+      <article className="panel lab-form">
+        <div className="panel-head"><div><span className="eyebrow">NEW ENVIRONMENT</span><h3>Draft lab profile</h3></div><Plus size={18}/></div>
+        <label>Lab name<input value={name} onChange={e => setName(e.target.value)} maxLength={64}/></label>
+        <label>Runtime profile<select value={profile} onChange={e => setProfile(e.target.value)}>
+          <option value="podman-rootless">Rootless Podman (planned)</option>
+          <option value="disposable-vm">Disposable VM (planned)</option>
+        </select></label>
+        <label>Purpose<select value={purpose} onChange={e => setPurpose(e.target.value)}>
+          <option value="defensive_training">Defensive training</option>
+          <option value="authorized_assessment">Authorized assessment</option>
+          <option value="static_malware_analysis">Static malware analysis</option>
+          <option value="incident_reproduction">Incident reproduction</option>
+        </select></label>
+        <label>Objective<textarea value={objective} onChange={e => setObjective(e.target.value)} rows={3}/></label>
+        <label>Authorization basis<textarea value={authorization} onChange={e => setAuthorization(e.target.value)} rows={2}/></label>
+        <div className="lab-agent-select"><span>Assigned specialist roles</span>
+          {["red-team-planner","blue-team-analyst","purple-team-coordinator","dfir-analyst","devsecops-reviewer"].map(agent =>
+            <label className="lab-check" key={agent}><input type="checkbox" checked={agents.includes(agent)} onChange={() => toggleAgent(agent)}/>{agent}</label>
+          )}
+        </div>
+        <div className="lab-policy">
+          <b><ShieldAlert size={14}/> Enforced policy contract</b>
+          <span>Network: deny all · CPU: 2 · RAM: 2 GiB · Disk: 10 GiB · TTL: 60 min</span>
+          <span>No host networking, mounts, devices, port forwards, capabilities or privileged mode.</span>
+        </div>
+        <button className="lab-primary" disabled={busy || name.trim().length < 3 || objective.trim().length < 20 || authorization.trim().length < 20} onClick={() => void createPlan()}>
+          {busy ? "Working…" : "Create approval plan"}
+        </button>
+      </article>
+      <article className="panel lab-inventory">
+        <div className="panel-head"><div><span className="eyebrow">LIFECYCLE INVENTORY</span><h3>Lab plans</h3></div><button className="refresh" onClick={() => void refresh()}><RefreshCw size={14}/> Refresh</button></div>
+        {labs.length === 0 && <p className="muted-note">No lab plans yet. Create a profile to establish an approval and audit record.</p>}
+        {labs.map(lab => <div className="lab-card" key={lab.id}>
+          <div className="lab-card-head"><div><b>{lab.proposal.name}</b><small>{lab.proposal.profile_id} · {lab.proposal.purpose.replaceAll("_", " ")}</small></div><span className={lab.status === "approved_plan_only" ? "tag" : "tag neutral"}>{lab.status.replaceAll("_", " ").toUpperCase()}</span></div>
+          <div className="lab-facts"><span>{lab.proposal.cpu_limit} CPU</span><span>{lab.proposal.memory_mb} MiB RAM</span><span>{lab.proposal.disk_gb} GiB disk</span><span>{lab.proposal.ttl_minutes} min TTL</span></div>
+          <small className="lab-assignees">Agents: {lab.proposal.assigned_agents.join(", ") || "None assigned"}</small>
+          <div className="lab-actions">
+            {lab.status === "pending_approval" && <button disabled={busy} onClick={() => void approve(lab)}><CheckCircle2 size={14}/> Approve exact plan</button>}
+            {lab.status === "approved_plan_only" && <button disabled={busy} onClick={() => void cleanup(lab)}><Trash2 size={14}/> Record cleanup plan</button>}
+            <span>Runtime: disabled</span>
+          </div>
+        </div>)}
+      </article>
+    </div>
+    <p className="lab-disclaimer">Approval does not start a container or VM. Cleanup records intent only. Evidence registration stores metadata and hashes, not artifact bytes.</p>
+  </section>;
+}
