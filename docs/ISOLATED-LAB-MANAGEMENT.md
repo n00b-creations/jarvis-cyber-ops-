@@ -85,4 +85,5 @@ The contract does not yet connect a lab approval record to a runtime instance, s
 7. Cancellation, watchdog, TTL expiry, and verified cleanup on failure.
 8. Artifact quarantine, content hashing, malware scanning, immutable retention, and chain-of-custody.
 9. Integration tests on a disposable non-production host.
-10. Independent security review before enabling any execution adapter.\n11. Disposable Kodachi-compatible integration host with isolated test network, synthetic data, and explicit teardown evidence.
+10. Independent security review before enabling any execution adapter.
+11. Disposable Kodachi-compatible integration host with isolated test network, synthetic data, and explicit teardown evidence.
