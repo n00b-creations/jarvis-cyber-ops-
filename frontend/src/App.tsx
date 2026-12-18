@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import AgentWorkspace from "./AgentWorkspace";
+import LabWorkspace from "./LabWorkspace";
 import {
   Activity, Bot, Bug, Cpu, FileText, Gauge, HardDrive, LayoutDashboard,
-  LockKeyhole, Network, RefreshCw, Search, Server, Settings, ShieldCheck,
+  LockKeyhole, Network, RefreshCw, Search, Server, Settings, ShieldCheck, FlaskConical,
   Terminal, Workflow, Wifi, AlertTriangle
 } from "lucide-react";
 
@@ -18,7 +19,7 @@ const API = "http://127.0.0.1:8765";
 const nav = [
   ["Mission Control", LayoutDashboard], ["Red Team", Bug], ["Blue Team", ShieldCheck],
   ["Purple Team", Workflow], ["OSINT", Search], ["DFIR", FileText],
-  ["AI Agents", Bot], ["Integrations", Network], ["Settings", Settings]
+  ["AI Agents", Bot], ["Labs", FlaskConical], ["Integrations", Network], ["Settings", Settings]
 ] as const;
 
 export default function App() {
@@ -82,7 +83,7 @@ export default function App() {
 
       {error && <div className="notice" role="alert"><AlertTriangle size={17}/>{error}</div>}
 
-      {active === "AI Agents" ? <AgentWorkspace /> : <>
+      {active === "AI Agents" ? <AgentWorkspace /> : active === "Labs" ? <LabWorkspace /> : <>
       <section className="hero">
         <div><span className="eyebrow">MISSION CONTROL / LOCAL STATUS</span><h2>Clarity across<br/><em>every operation.</em></h2>
           <p>One operational workspace for host visibility, investigation planning, and controlled security workflows. The current build is read-only by design.</p>
