@@ -49,6 +49,12 @@ Only `deny_all` is accepted. The profile records `host_network=false`, no port f
 
 The response reports executable availability, client version when parseable, rootless status, and Podman's reported seccomp/AppArmor/SELinux flags. Unknown values remain `unknown`; command failures and timeouts are reported without attempting remediation. This does not prove effective network isolation, user-namespace correctness, or sandbox safety. It never pulls images or creates/modifies runtime objects.
 
+## Read-only isolation preflight
+
+`GET /api/v1/labs/runtime/preflight` reports conservative observations for the current backend process and host: UID/GID namespace maps, subordinate ID range presence, current-process network namespace comparison with PID 1, current-process AppArmor and seccomp indicators, cgroup v2 controller availability, and Podman's rootless metadata.
+
+Each check is `pass`, `fail`, or `unknown`; the aggregate is `ready`, `blocked`, or `unknown`. `ready` is only a preliminary signal. These checks do not inspect a newly created container, prove effective container isolation, or authorize runtime execution. No host settings are changed. The process-level AppArmor/seccomp observations must not be confused with Podman container enforcement.
+
 ## API
 
 - `GET /api/v1/labs/profiles` — static profile catalog
