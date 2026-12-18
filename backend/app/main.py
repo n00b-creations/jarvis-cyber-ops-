@@ -6,7 +6,8 @@ from app.agent_registry import AGENTS
 from app.orchestration import (
     ApprovalRequest, TaskProposal, create_task, list_tasks, approve_task, audit_for_task,
 )
-from app.podman_inspector import inspect_podman\nfrom app.lab_preflight import inspect_lab_isolation
+from app.podman_inspector import inspect_podman
+from app.lab_preflight import inspect_lab_isolation
 from app.lab_management import (
     LAB_PROFILES, LabProposal, LabApproval, CleanupRequest, EvidenceManifest,
     create_lab_plan, list_labs, approve_lab_plan, request_cleanup_plan,
