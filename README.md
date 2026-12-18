@@ -50,9 +50,9 @@ The first milestone deliberately prioritizes local-only APIs and read-only host 
 | Kodachi 10 device validation | Not verified | Requires a real Kodachi 10 host |
 | Native dashboard embedding | Planned / unverified | Requires supported extension API or maintainer approval |
 | Voice assistant / wake-word service | Planned | No microphone capture or voice processing enabled |
-| AI agent orchestration | Planned | No autonomous agent execution included |
+| AI agent orchestration | Implemented — plan-only | Specialist registry, proposal validation, digest-bound approval, audit events; no autonomous execution |
 | Tool execution adapters | Planned | No arbitrary command endpoint exists |
-| Podman / VM orchestration | Planned | No lifecycle actions exposed |
+| Isolated lab policy registry | Implemented — plan-only | Podman/VM profiles, deny-all policy, bounded resource proposals, approval, cleanup intent, evidence manifests; no runtime adapter |
 
 A unit-test pass is not proof of compatibility with a physical Kodachi 10 installation. Do not describe planned capabilities as operational until implementation, tests, security review, and target-host validation are complete.
 
@@ -189,7 +189,7 @@ Build output is written to frontend/dist/. The current launcher is a development
 
 ## 9. API reference
 
-All current endpoints are read-only.
+Host inventory endpoints are read-only. POST endpoints accept bounded proposals and record human approval or lifecycle intent only; they do not execute commands or provision resources.
 
 | Method | Path | Purpose |
 |---|---|---|
