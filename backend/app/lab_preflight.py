@@ -24,7 +24,7 @@ def _status(ok: bool | None) -> str:
     return "pass" if ok is True else "fail" if ok is False else "unknown"
 
 
-def _mapping(path: str) -> list[tuple[int, int, int]] | None:
+def _link(path: str) -> str | None:\n    try:\n        return os.readlink(path)\n    except OSError:\n        return None\n\n\ndef _mapping(path: str) -> list[tuple[int, int, int]] | None:
     raw = _read(path)
     if raw is None:
         return None
