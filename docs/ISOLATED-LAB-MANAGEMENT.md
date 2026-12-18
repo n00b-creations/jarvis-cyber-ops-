@@ -1,0 +1,65 @@
+# Isolated Lab Management
+
+## Status: policy and lifecycle planning only
+
+This milestone introduces a lab profile catalog, bounded resource policy, agent assignment rules, exact-digest human approval, lifecycle intent records, and evidence manifests. **It does not create, start, stop, snapshot, or delete Podman containers or virtual machines.** Runtime adapters remain disabled.
+
+## Isolation profiles
+
+| Profile | Intended runtime | Network | Host mounts | Privileged | Adapter |
+|---|---|---|---|---|---|
+| `podman-rootless` | Rootless Podman | Deny all | None | No | Disabled |
+| `disposable-vm` | Dedicated disposable VM | Deny all | None | No | Disabled |
+
+The profile object is policy metadata, not a runtime command. No image names, arbitrary command strings, host paths, device mappings, port forwards, Linux capabilities, or user-selected network modes are accepted.
+
+## Resource ceilings
+
+- CPU: 1–4 cores
+- Memory: 512–8192 MiB
+- Disk: 2–40 GiB
+- Planned lifetime: 15–240 minutes
+
+These are requested limits for a future adapter. This milestone does not enforce runtime quotas because no runtime is launched.
+
+## Lifecycle
+
+`pending_approval` → `approved_plan_only` → `cleanup_plan_only`
+
+Approval is SHA-256-bound to the exact canonical proposal and requires an explicit operator confirmation string. It records approval only; it does not authorize execution or provision resources. Plans expire for approval after 15 minutes.
+
+## Agent-to-lab authorization
+
+Only the following specialist roles can be assigned to a lab: Red Team Planner, Blue Team Analyst, Purple Team Coordinator, DFIR Analyst, and DevSecOps Reviewer. Evidence registration additionally requires that the named collector is assigned to the lab. Assignment is metadata for future policy enforcement; it does not grant tool access.
+
+## Evidence manifests
+
+The API accepts safe filenames, a SHA-256 digest, byte count, media type, and assigned specialist identity. It does not accept arbitrary filesystem paths and does not store artifact bytes. Evidence transfer, immutable storage, malware scanning, retention, chain-of-custody signing, and access control remain unimplemented.
+
+## Network policy
+
+Only `deny_all` is accepted. The profile records `host_network=false`, no port forwards, no host mounts, no privileged mode, no capabilities, and no devices. This is a declared future runtime contract, not a verified firewall or namespace state.
+
+## API
+
+- `GET /api/v1/labs/profiles` — static profile catalog
+- `GET /api/v1/labs` — plan inventory
+- `POST /api/v1/labs` — create a lab plan
+- `POST /api/v1/labs/{id}/approve` — approve exact plan, plan-only
+- `POST /api/v1/labs/{id}/cleanup` — record cleanup intent, plan-only
+- `POST /api/v1/labs/{id}/evidence` — register evidence metadata only
+- `GET /api/v1/labs/{id}/evidence` — list evidence manifests
+- `GET /api/v1/labs/{id}/audit` — list lab audit events
+
+## Required before runtime adapters
+
+1. Threat model and authorization review for each runtime.
+2. Rootless Podman verification, user namespace checks, seccomp/AppArmor profile, and no-new-privileges.
+3. VM hypervisor isolation, disposable snapshots, and host-device passthrough disabled.
+4. Enforced network namespace with deny-by-default egress and no host networking.
+5. Hard CPU, memory, disk, PID, and wall-clock quotas.
+6. Secret and credential isolation.
+7. Cancellation, watchdog, TTL expiry, and verified cleanup on failure.
+8. Artifact quarantine, content hashing, malware scanning, immutable retention, and chain-of-custody.
+9. Integration tests on a disposable non-production host.
+10. Independent security review before enabling any execution adapter.
