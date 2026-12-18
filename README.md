@@ -380,3 +380,20 @@ The orchestration database defaults to `~/.local/state/jarvis-cyber-ops/orchestr
 
 LLM provider integration, dynamic agent spawning, inter-agent messaging, tool execution, container/VM lifecycle management, voice control, and native Kodachi dashboard embedding remain future work. Approval is not execution authorization.
 
+
+
+## 19. Isolated Lab Management foundation (v0.3.0)
+
+The Labs workspace now provides a profile catalog and plan-only lifecycle registry for rootless Podman and disposable VM environments.
+
+- Rootless Podman and disposable VM profile contracts; runtime adapters remain disabled.
+- Deny-all network policy only; no host networking, host mounts, devices, capabilities, privileged mode, or port forwarding.
+- Bounded resource requests: 1–4 CPU, 512–8192 MiB RAM, 2–40 GiB disk, and 15–240 minute planned TTL.
+- Human approval is SHA-256-bound to the exact canonical lab proposal.
+- Specialist assignment is restricted to named lab-capable roles; evidence collectors must be assigned to the lab.
+- Cleanup is recorded as an intent only. No container or VM is created or removed.
+- Evidence manifests record filename, digest, size, media type, and collector. Artifact bytes are not uploaded or stored.
+
+See [Isolated Lab Management](docs/ISOLATED-LAB-MANAGEMENT.md).
+
+**Important:** resource limits and network settings are currently validated policy metadata, not runtime-enforced controls. Do not use this version as an actual sandbox for untrusted code or malware. Runtime adapters require separate implementation, threat modeling, integration tests, and host validation.
