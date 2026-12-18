@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, FlaskConical, LockKeyhole, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
 
 const API = "http://127.0.0.1:8765";
+type Preflight = { overall_status: "ready" | "blocked" | "unknown"; checks: { id: string; status: "pass" | "fail" | "unknown"; detail: string }[]; limitations: string[] };
 type Lab = {
   id: string;
   status: string;
@@ -19,6 +20,8 @@ export default function LabWorkspace() {
   const [agents, setAgents] = useState(["blue-team-analyst", "dfir-analyst"]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [preflight, setPreflight] = useState<Preflight | null>(null);
+  const [preflightBusy, setPreflightBusy] = useState(false);
 
   async function refresh() {
     try {
@@ -32,6 +35,18 @@ export default function LabWorkspace() {
   }
 
   useEffect(() => { void refresh(); }, []);
+
+  async function runPreflight() {
+    setPreflightBusy(true); setMessage("");
+    try {
+      const response = await fetch(`${API}/api/v1/labs/runtime/preflight`);
+      if (!response.ok) throw new Error("Isolation preflight request failed");
+      const data = await response.json() as Preflight;
+      setPreflight(data);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to run isolation preflight");
+    } finally { setPreflightBusy(false); }
+  }
 
   async function createPlan() {
     setBusy(true); setMessage("");
@@ -97,6 +112,23 @@ export default function LabWorkspace() {
       <span className="lab-lock"><LockKeyhole size={14}/> NO HOST EXECUTION</span>
     </div>
     {message && <div className="lab-message" role="status">{message}</div>}
+    <article className="panel lab-preflight">
+      <div className="panel-head">
+        <div><span className="eyebrow">HOST ISOLATION OBSERVATIONS</span><h3>Runtime preflight</h3></div>
+        <button className="refresh" disabled={preflightBusy} onClick={() => void runPreflight()}><RefreshCw size={14}/>{preflightBusy ? "Inspecting…" : "Run read-only checks"}</button>
+      </div>
+      <p className="muted-note">Checks inspect the current process and host only. They do not validate a newly created container or enable runtime execution.</p>
+      {preflight && <>
+        <div className={`lab-preflight-status ${preflight.overall_status}`}>{preflight.overall_status.toUpperCase()} · PRELIMINARY SIGNAL ONLY</div>
+        <div className="lab-preflight-grid">{preflight.checks.map(check =>
+          <div className="lab-preflight-check" key={check.id}>
+            <span className={`lab-check-state ${check.status}`}>{check.status.toUpperCase()}</span>
+            <div><b>{check.id.replaceAll("_", " ")}</b><small>{check.detail}</small></div>
+          </div>
+        )}</div>
+        <ul className="lab-preflight-limitations">{preflight.limitations.map(item => <li key={item}>{item}</li>)}</ul>
+      </>}
+    </article>
     <div className="lab-columns">
       <article className="panel lab-form">
         <div className="panel-head"><div><span className="eyebrow">NEW ENVIRONMENT</span><h3>Draft lab profile</h3></div><Plus size={18}/></div>
