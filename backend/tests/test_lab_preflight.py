@@ -19,7 +19,7 @@ class LabPreflightTests(unittest.TestCase):
         getpwuid.return_value.pw_name = "operator"
         def read_value(path):
             if path == "/proc/self/attr/current":
-                return "unconfined"
+                return "profile (enforce)"
             if path == "/proc/self/status":
                 return "Name:\ttest\nSeccomp:\t2"
             if path == "/sys/fs/cgroup/cgroup.controllers":
