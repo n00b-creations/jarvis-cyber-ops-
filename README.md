@@ -1,1 +1,336 @@
-# jarvis-cyber-ops-
+# Jarvis Cyber Operations
+
+<p align="center"><img src="docs/images/mission-control-concept.svg" alt="Jarvis Mission Control concept art" width="100%" /></p>
+<p align="center"><strong>A modular, user-space cyber operations companion for Kodachi Linux 10.</strong><br/>Mission Control · Host visibility · Human-approved workflows · Isolated tool adapters</p>
+
+![Status](https://img.shields.io/badge/status-foundation%20phase-16b8a6) ![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-3178c6) ![Backend](https://img.shields.io/badge/backend-FastAPI-009688) ![Host access](https://img.shields.io/badge/host%20access-read--only-success)
+
+> **Status:** This is an early implementation foundation, not a finished autonomous cyber platform. The Mission Control shell, local read-only API, host indicators, allowlisted tool discovery, launcher, and starter tests are implemented. AI orchestration, voice automation, tool execution, container/VM lifecycle management, and native Kodachi dashboard embedding are not implemented. The visual above is illustrative concept art, not a screenshot of a running application.
+
+## 1. Vision and scope
+
+Jarvis Cyber Operations is intended to become a cohesive desktop companion for security work on Kodachi Linux 10. It brings host visibility, security-tool discovery, investigation workflows, lab management, and AI-assisted task planning into one consistent workspace—without replacing or destabilizing the operating system's existing security controls.
+
+### Planned workspaces
+
+- **Mission Control:** host posture, compatibility, inventory, activity, and integration status.
+- **Red Team:** authorized assessment planning, scope tracking, and controlled tool adapters.
+- **Blue Team:** defensive monitoring, host posture, triage, and response coordination.
+- **Purple Team:** mapping defensive coverage to approved test scenarios and documenting outcomes.
+- **OSINT:** collection planning, source tracking, and evidence provenance.
+- **DFIR:** incident timelines, evidence handling, and investigation notes.
+- **DevSecOps:** pipeline posture, dependency review, configuration checks, and findings.
+- **AI Agents:** task decomposition, specialist routing, review, and human approval.
+- **Labs:** isolated containers and virtual machines for authorized practice.
+
+The first milestone deliberately prioritizes local-only APIs and read-only host inspection. Execution capabilities must be introduced as separately reviewed modules with explicit authorization and isolation.
+
+## 2. Design principles
+
+1. **Overlay, not replacement:** do not patch Kodachi system files, its native dashboard, firewall, VPN, Tor, DNS, AppArmor, or service configuration.
+2. **Least privilege:** run as the logged-in user. No root daemon is part of the foundation.
+3. **Local by default:** bind the API to 127.0.0.1; this is not a remote management service.
+4. **Human authorization:** high-impact operations require approval for the exact action, parameters, and target.
+5. **Isolation before execution:** future tool execution belongs in disposable containers or dedicated lab VMs—not the UI process or host API.
+6. **Evidence and auditability:** future workflows must record scope, approvals, adapter identity, timestamps, and result references.
+7. **Honest capability reporting:** distinguish implemented, detected, unavailable, unverified, and planned capabilities.
+8. **Documented interfaces only:** do not assume Kodachi exposes an undocumented dashboard plugin API.
+
+## 3. Implementation status
+
+| Capability | Status | Notes |
+|---|---|---|
+| React + TypeScript Mission Control shell | Implemented | Local dashboard shell |
+| FastAPI local backend | Implemented | Health, compatibility, inventory GET endpoints |
+| OS / desktop detection | Implemented | Reads os-release; detects XFCE and Cairo Dock indicators |
+| Security-tool discovery | Implemented | Fixed binary allowlist; presence only |
+| Selected systemd service visibility | Implemented | Read-only state inspection for fixed unit names |
+| Backend unit tests | Implemented | Parser, safe subprocess invocation, allowlist discovery |
+| User-local XFCE launcher | Implemented | Writes only beneath the user's home directory |
+| Kodachi 10 device validation | Not verified | Requires a real Kodachi 10 host |
+| Native dashboard embedding | Planned / unverified | Requires supported extension API or maintainer approval |
+| Voice assistant / wake-word service | Planned | No microphone capture or voice processing enabled |
+| AI agent orchestration | Planned | No autonomous agent execution included |
+| Tool execution adapters | Planned | No arbitrary command endpoint exists |
+| Podman / VM orchestration | Planned | No lifecycle actions exposed |
+
+A unit-test pass is not proof of compatibility with a physical Kodachi 10 installation. Do not describe planned capabilities as operational until implementation, tests, security review, and target-host validation are complete.
+
+## 4. Target environment and compatibility
+
+Initial target profile:
+- Kodachi OS 10.x
+- Debian 13 (Trixie) family
+- amd64 / x86_64 (other architectures require validation)
+- XFCE desktop session; Cairo Dock optional
+- Python 3.11+
+- Node.js 20+ and npm
+
+The inspector reports indicators, not certification. A Debian-family system with XFCE may be classified as a compatibility **candidate**; only an on-device test matrix can establish actual Kodachi compatibility.
+
+Kodachi 10's public upstream describes a Tauri + Svelte native dashboard. This project uses React + TypeScript for a separate companion UI. This repository does not claim native tab embedding. Do not install Arch / BlackArch packages directly into the Debian host merely to populate the UI. Prefer supported Debian packages, vendor guidance, rootless containers, or isolated VMs after review. Missing service indicators do not prove that a security control is disabled.
+
+See [Kodachi 10 compatibility notes](docs/COMPATIBILITY-KODACHI-10.md).
+
+## 5. Architecture
+
+~~~mermaid
+flowchart TB
+  U[Desktop operator] --> L[User-local XFCE launcher]
+  L --> UI[React + TypeScript Mission Control]
+  UI -->|GET only / loopback| API[FastAPI 127.0.0.1:8765]
+  API --> H[Read-only host inspector]
+  API --> T[Allowlisted tool discovery]
+  API --> S[Allowlisted service-state inspection]
+  UI -. future / gated .-> P[Policy and approval broker]
+  P -. future .-> A[Isolated adapter supervisor]
+  A -. future .-> C[Rootless container or lab VM]
+  P -. future .-> AU[Audit events]
+~~~
+
+| Component | Responsibility | Trust boundary |
+|---|---|---|
+| Mission Control | Display host status and workspaces | Browser UI is untrusted input |
+| FastAPI | Narrow local read-only API | Loopback-only |
+| Host inspector | Read OS metadata and fixed service states | No privileged actions |
+| Tool inventory | Check fixed executable names | Presence detection only |
+| Policy broker (future) | Validate scope, permissions, approvals | Separate threat model required |
+| Adapter supervisor (future) | Launch approved isolated adapters | No arbitrary host shell |
+| Lab runtime (future) | Disposable container / VM targets | Explicit network/resource boundaries |
+| Audit store (future) | Record authorization and execution metadata | Tamper-resistance design required |
+
+## 6. Repository layout
+
+~~~text
+jarvis-cyber-ops-/
+├── .github/workflows/ci.yml
+├── backend/
+│   ├── app/{__init__.py,host.py,main.py}
+│   ├── tests/test_host.py
+│   └── requirements.txt
+├── docs/
+│   ├── images/mission-control-concept.svg
+│   ├── architecture/system-architecture.md
+│   ├── COMPATIBILITY-KODACHI-10.md
+│   ├── SECURITY-BOUNDARIES.md
+│   └── ROADMAP.md
+├── frontend/src/{App.tsx,main.tsx,style.css}
+├── frontend/{index.html,package.json,tsconfig.json,vite.config.ts}
+├── scripts/install-user-launcher.sh
+├── .gitignore
+└── README.md
+~~~
+
+## 7. Prerequisites
+
+- Python 3.11+ and virtual-environment support
+- Node.js 20+ and npm
+- Git
+- XFCE session for the optional desktop launcher
+
+Check versions:
+
+~~~bash
+python3 --version
+node --version
+npm --version
+git --version
+~~~
+
+## 8. Local development setup
+
+### 8.1 Clone the repository
+
+~~~bash
+git clone https://github.com/n00b-creations/jarvis-cyber-ops-.git
+cd jarvis-cyber-ops-
+~~~
+
+### 8.2 Start the backend
+
+~~~bash
+cd backend
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8765 --reload
+~~~
+
+In another terminal:
+
+~~~bash
+curl --fail http://127.0.0.1:8765/health
+curl --fail http://127.0.0.1:8765/api/v1/host/compatibility
+curl --fail http://127.0.0.1:8765/api/v1/host/inventory
+~~~
+
+Local interactive API docs are available at http://127.0.0.1:8765/docs.
+
+### 8.3 Start the frontend
+
+~~~bash
+cd frontend
+npm install
+npm run dev
+~~~
+
+Open the Vite URL printed by the command. The frontend uses http://127.0.0.1:8765 for the local API.
+
+### 8.4 Production frontend build
+
+~~~bash
+cd frontend
+npm ci
+npm run build
+~~~
+
+Build output is written to frontend/dist/. The current launcher is a development convenience, not a production packaging system.
+
+## 9. API reference
+
+All current endpoints are read-only.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /health | Backend liveness and read-only mode |
+| GET | /api/v1/host/compatibility | OS, desktop, and selected service indicators |
+| GET | /api/v1/host/inventory | Presence of allowlisted security/lab binaries |
+
+Example health response:
+
+~~~json
+{"status":"ok","mode":"read-only","version":"0.1.0"}
+~~~
+
+The compatibility endpoint returns OS metadata, compatibility indicators, service-state observations, and inspection_mode: read-only. Inventory returns allowlisted binary names, purpose, presence, and resolved path when present.
+
+**API constraints:** bind to 127.0.0.1; do not expose on 0.0.0.0. CORS is restricted to local Vite origins. Only GET methods are enabled. Never add arbitrary command, executable path, script, or user-supplied systemd unit endpoints.
+
+## 10. Desktop launcher
+
+Run:
+
+~~~bash
+./scripts/install-user-launcher.sh
+~~~
+
+The script writes only to ~/.local/share/applications/. It does not use sudo and does not write to /usr/share/applications, systemd, Kodachi configuration, or Cairo Dock configuration. Add the desktop entry to Cairo Dock manually if desired. Review the script before running it. The generated entry points to the local development URL.
+
+## 11. Security model and required controls
+
+The foundation is intentionally non-executing. It inventories host facts and displays them; it does not perform penetration tests, modify services, change routes, or control security software.
+
+### Current safeguards
+- Fixed executable and systemd-unit allowlists.
+- subprocess.run() receives an argument array; no shell=True.
+- Short subprocess timeouts.
+- No privileged helper or root service.
+- No arbitrary command endpoint.
+- Localhost binding and restricted CORS.
+- GET-only API methods.
+- Planned execution components are labelled as planned.
+
+### Required before any execution adapter
+1. Documented use case and authorized target scope.
+2. Strict typed task schema and bounded parameters.
+3. Explicit approval for the exact action and target.
+4. Deny-by-default policy engine.
+5. Rootless container or disposable VM boundary with network egress controls.
+6. CPU, memory, process, disk, and runtime limits.
+7. Secret isolation and redaction.
+8. Structured audit events and traceable result artifacts.
+9. Cancellation, timeout, and cleanup behavior.
+10. Unit, integration, abuse-case, and target-host tests.
+
+AI agents may propose or summarize tasks; they must not bypass policy checks or grant themselves permissions. Voice input, if implemented, is untrusted input and cannot authorize high-impact operations by itself. See [Security Boundaries](docs/SECURITY-BOUNDARIES.md).
+
+## 12. AI and voice roadmap
+
+The intended assistant model is a coordinator with bounded specialist roles—not an unrestricted autonomous shell agent. Potential roles include Planner, Red Team Analyst, Blue Team Analyst, Purple Team Analyst, OSINT Researcher, DFIR Analyst, DevSecOps Analyst, and Report Writer. Each role needs a narrow task contract, evidence requirements, and explicit tool permissions.
+
+Push-to-talk, speech-to-text, text-to-speech, and wake-word support are not implemented. Microphone access, recordings, retention, and local/cloud processing must be explicitly configured and documented before enabling voice features.
+
+## 13. Testing and quality gates
+
+Backend tests:
+
+~~~bash
+cd backend
+. .venv/bin/activate
+python -m unittest discover -s tests -v
+~~~
+
+Python syntax check:
+
+~~~bash
+python -m compileall -q backend/app backend/tests
+~~~
+
+Frontend production build:
+
+~~~bash
+cd frontend
+npm ci
+npm run build
+~~~
+
+Kodachi 10 acceptance checklist:
+- [ ] Verify OS release metadata on a real Kodachi 10 host.
+- [ ] Verify XFCE detection in a normal desktop session.
+- [ ] Verify Cairo Dock detection when installed.
+- [ ] Compare service observations with system tools without changing state.
+- [ ] Confirm frontend reaches only the local backend.
+- [ ] Confirm launcher is installed only for the current user.
+- [ ] Confirm no Kodachi system file or service is modified.
+- [ ] Confirm UI handles API-unavailable state.
+- [ ] Confirm backend listener is loopback-only.
+
+A successful unit test run is not a substitute for this host acceptance test.
+
+## 14. Troubleshooting
+
+- **Host not connected:** start the backend and check curl http://127.0.0.1:8765/health.
+- **Compatibility unverified:** inspect /etc/os-release and desktop session; do not force a positive result.
+- **Tool absent from inventory:** only fixed allowlisted binaries are reported; this is not a complete package database.
+- **Service says inactive-or-unavailable:** it may be inactive, inaccessible, or managed under a different unit name. The inspector does not change it.
+- **Launcher opens a blank page:** confirm the Vite development server is running at the URL configured in the desktop entry.
+
+## 15. Roadmap
+
+- **Phase 0 — Foundation:** read-only host API, Mission Control shell, launcher, docs, tests.
+- **Phase 1 — Hardening:** typed API contracts, UI resilience, accessibility, CI and test coverage.
+- **Phase 2 — Adapters and labs:** versioned adapter contract, rootless containers, VM isolation, artifact handling.
+- **Phase 3 — Policy and audit:** deny-by-default policy, exact-action approval, audit event model.
+- **Phase 4 — AI orchestration:** plan-first agents, provenance, bounded specialist roles, prompt-injection defenses.
+- **Phase 5 — Voice and distribution:** privacy-reviewed voice interface, signed packaging, target-host validation.
+
+See [Roadmap](docs/ROADMAP.md).
+
+## 16. Documentation and contribution
+
+Repository Markdown is the current documentation source of truth. A dedicated Mintlify section is planned; no live Mintlify deployment or navigation change is claimed by this commit.
+
+For contributions:
+1. Describe the use case and expected behavior in an issue.
+2. Identify whether the change touches host inspection, UI, policy, or execution boundaries.
+3. Add tests, including negative and abuse cases.
+4. Update compatibility and security documentation.
+5. Label behavior as planned, implemented, and verified accurately.
+6. Never commit credentials, tokens, private keys, customer data, or real target details.
+
+## 17. Upstream references
+
+- [Kodachi OS upstream](https://github.com/WMAL/kodachios)
+- [Kodachi 10 stable source tree](https://github.com/WMAL/kodachios/tree/main/Kodachi-OS-10-stable)
+- [Kodachi 10 integration tree](https://github.com/WMAL/kodachios/tree/main/Kodachi-OS-10-stable/open)
+
+Upstream references are research inputs, not endorsement or proof of integration. Recheck documentation and licenses before relying on an interface or redistributing components.
+
+## 18. License
+
+No license is declared in this initial repository foundation. Until a license file is added, all rights are reserved by default. Review Kodachi and third-party project licenses before copying code, bundling binaries, or distributing derivative work. Keep original code, dependencies, and upstream assets separated.
+
+---
+
+**Jarvis Cyber Operations** is a separate Kodachi companion project. It does not replace the existing Linux-Kodachi repository or the broader CYBER-OS project.
