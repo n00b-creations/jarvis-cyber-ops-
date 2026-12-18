@@ -53,7 +53,7 @@ The first milestone deliberately prioritizes local-only APIs and read-only host 
 | AI agent orchestration | Implemented — plan-only | Specialist registry, proposal validation, digest-bound approval, audit events; no autonomous execution |
 | Tool execution adapters | Planned | No arbitrary command endpoint exists |
 | Isolated lab policy registry | Implemented — plan-only | Podman/VM profiles, deny-all policy, bounded resource proposals, approval, cleanup intent, evidence manifests; no runtime adapter |
-| Runtime adapter contract | Implemented — disabled | Strict Podman spec and capability manifest; lifecycle methods fail closed; no Podman invocation or provisioning |
+| Runtime adapter contract | Implemented — disabled | Strict Podman spec and capability manifest; lifecycle methods fail closed; no Podman invocation or provisioning |\n| Disposable Podman integration harness | Implemented — opt-in / not host-verified | Requires explicit disposable-host opt-in and a locally cached pinned image; ordinary CI skips runtime creation |
 
 A unit-test pass is not proof of compatibility with a physical Kodachi 10 installation. Do not describe planned capabilities as operational until implementation, tests, security review, and target-host validation are complete.
 
@@ -393,7 +393,7 @@ The Labs workspace now provides a profile catalog and plan-only lifecycle regist
 - Rootless Podman and disposable VM profile contracts; runtime provisioning adapters remain disabled.
 - Read-only Podman probe reports version, rootless metadata, and reported security features; it performs no runtime mutations.
 - Read-only isolation preflight reports namespace maps, subordinate ID range presence, current-process namespace/security indicators, cgroup controllers, and Podman rootless metadata; `ready` is not sandbox certification.
-- Runtime adapter contract validates a pinned-image, rootless, network-none, read-only-rootfs policy; create/start/stop/delete remain disabled.
+- Runtime adapter contract validates a pinned-image, rootless, network-none, read-only-rootfs policy; create/start/stop/delete remain disabled.\n- Opt-in disposable-host integration test checks the resulting Podman container configuration and read-only rootfs; it is skipped by ordinary CI and has not been run on Kodachi 10.
 - Deny-all network policy only; no host networking, host mounts, devices, capabilities, privileged mode, or port forwarding.
 - Bounded resource requests: 1–4 CPU, 512–8192 MiB RAM, 2–40 GiB disk, and 15–240 minute planned TTL.
 - Human approval is SHA-256-bound to the exact canonical lab proposal.
