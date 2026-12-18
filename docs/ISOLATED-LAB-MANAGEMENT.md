@@ -74,6 +74,19 @@ Each check is `pass`, `fail`, or `unknown`; the aggregate is `ready`, `blocked`,
 
 The contract does not yet connect a lab approval record to a runtime instance, select or verify an approved image digest, enforce quotas, establish network isolation, supervise TTL, or verify cleanup. Those are mandatory gates before enabling lifecycle operations.
 
+## Disposable-host integration harness
+
+`backend/tests/test_podman_integration.py` contains an opt-in integration test. It is skipped during ordinary CI and local unit-test runs. It requires all of the following explicit operator settings:
+
+~~~bash
+export JARVIS_PODMAN_DISPOSABLE_HOST=YES
+export JARVIS_RUN_PODMAN_INTEGRATION=YES
+export JARVIS_PODMAN_TEST_IMAGE='registry.example/path/image@sha256:<64-hex-digest>'
+~~~
+
+The image must already be cached locally; the test uses `--pull=never`. The harness also requires Podman to positively report rootless mode. It creates one short-lived container with network mode none, read-only rootfs, no-new-privileges, all capabilities dropped, bounded CPU/memory/PID settings, and no host mounts or published ports. It inspects the applied container configuration, runs a fixed read-only-rootfs smoke test, and removes the test container in a `finally` cleanup path.
+
+This is an operator-run test for a disposable, non-production Linux host—not a test to enable on a daily-use workstation. It does not verify network egress behavior from an external vantage point, enforce a disk quota, validate a VM adapter, or establish that every host kernel/runtime combination behaves identically. The harness has not been run against a physical Kodachi 10 host; that validation remains outstanding.
 ## Required before runtime adapters
 
 1. Threat model and authorization review for each runtime.
