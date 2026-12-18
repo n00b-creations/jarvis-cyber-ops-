@@ -28,4 +28,8 @@ Unrestricted autonomous hacking, remote command-and-control, direct system modif
 
 **Not implemented:** container/VM creation, network namespace or firewall enforcement, runtime quota enforcement, snapshots, TTL watchdog, cleanup execution, artifact byte storage, malware scanning, immutable evidence retention, or host integration validation. Runtime adapters remain disabled.
 
-Next gate: implement and independently test a rootless Podman inventory adapter in read-only mode, then design a separate provisioner behind a reviewed authorization boundary. Do not enable a runtime based solely on the profile metadata.
+**Phase 3A — Runtime adapter contract (implemented, disabled):** typed `LabRuntimeAdapter` protocol; strict immutable Podman lab specification; pinned image digest requirement; rootless-only, network-none, read-only-rootfs, no-new-privileges, drop-all-capabilities, no mounts/devices/ports/privileged/host networking; bounded resource and TTL fields; explicit disabled lifecycle methods; capability manifest reports enforcement as unverified. Contract validation is metadata-only and never invokes Podman.
+
+**Not implemented:** approval-to-runtime binding, image allowlist/signature verification, container creation, enforced network isolation, enforced quotas, TTL supervisor, cancellation, verified cleanup, evidence byte handling, or Kodachi host integration tests.
+
+**Next gate:** build a disposable, non-production Kodachi-compatible test runner with an isolated network and synthetic workloads. Verify Podman behavior, network deny-by-default, resource limits, process termination, cleanup after failure, and audit evidence. Keep lifecycle methods disabled until those tests and an independent security review pass.
