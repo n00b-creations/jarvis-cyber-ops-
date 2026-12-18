@@ -6,7 +6,7 @@ from app.agent_registry import AGENTS
 from app.orchestration import (
     ApprovalRequest, TaskProposal, create_task, list_tasks, approve_task, audit_for_task,
 )
-from app.lab_management import (
+from app.podman_inspector import inspect_podman\nfrom app.lab_management import (
     LAB_PROFILES, LabProposal, LabApproval, CleanupRequest, EvidenceManifest,
     create_lab_plan, list_labs, approve_lab_plan, request_cleanup_plan,
     add_evidence_manifest, lab_evidence, lab_audit,
@@ -82,7 +82,7 @@ def task_audit(task_id: str):
     return {"task_id": task_id, "events": events}
 
 
-@app.get("/api/v1/labs/profiles")
+@app.get("/api/v1/labs/runtime/podman")\ndef podman_runtime_inspection():\n    return inspect_podman()\n\n\n@app.get("/api/v1/labs/profiles")
 def lab_profiles():
     return {
         "profiles": LAB_PROFILES,
