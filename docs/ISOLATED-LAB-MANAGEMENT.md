@@ -66,6 +66,14 @@ Each check is `pass`, `fail`, or `unknown`; the aggregate is `ready`, `blocked`,
 - `GET /api/v1/labs/{id}/evidence` — list evidence manifests
 - `GET /api/v1/labs/{id}/audit` — list lab audit events
 
+## Runtime adapter contract — disabled
+
+`backend/app/runtime_adapter.py` defines the typed `LabRuntimeAdapter` lifecycle boundary and a `DisabledPodmanAdapter` implementation. The contract requires a digest-pinned image reference, rootless execution, network mode `none`, read-only root filesystem, no-new-privileges, all capabilities dropped, no host networking, no privileged mode, no host mounts, no devices, and no port forwarding. CPU, memory, disk request, PID count, and TTL are bounded by the model.
+
+`GET /api/v1/labs/runtime/adapter` returns the adapter capability manifest. It explicitly reports `enabled=false`, `lifecycle_status=disabled`, and isolation/resource enforcement as `unverified`. Spec validation is metadata-only. Create/start/stop/delete raise a disabled-adapter error. No Podman command is generated or invoked by this contract. In particular, the disk field is a requested policy value, not evidence of a supported or enforced Podman disk quota.
+
+The contract does not yet connect a lab approval record to a runtime instance, select or verify an approved image digest, enforce quotas, establish network isolation, supervise TTL, or verify cleanup. Those are mandatory gates before enabling lifecycle operations.
+
 ## Required before runtime adapters
 
 1. Threat model and authorization review for each runtime.
@@ -77,4 +85,4 @@ Each check is `pass`, `fail`, or `unknown`; the aggregate is `ready`, `blocked`,
 7. Cancellation, watchdog, TTL expiry, and verified cleanup on failure.
 8. Artifact quarantine, content hashing, malware scanning, immutable retention, and chain-of-custody.
 9. Integration tests on a disposable non-production host.
-10. Independent security review before enabling any execution adapter.
+10. Independent security review before enabling any execution adapter.\n11. Disposable Kodachi-compatible integration host with isolated test network, synthetic data, and explicit teardown evidence.
