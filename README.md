@@ -52,7 +52,7 @@ The first milestone deliberately prioritizes local-only APIs and read-only host 
 | Voice assistant / wake-word service | Planned | No microphone capture or voice processing enabled |
 | AI agent orchestration | Implemented — plan-only | Specialist registry, proposal validation, digest-bound approval, audit events; no autonomous execution |
 | Tool execution adapters | Planned | No arbitrary command endpoint exists |
-| Isolated lab policy registry | Implemented — plan-only | Podman/VM profiles, deny-all policy, bounded resource proposals, approval, cleanup intent, evidence manifests; no runtime adapter |
+| Isolated lab policy registry | Implemented — plan-only | Podman/VM profiles, deny-all policy, bounded resource proposals, approval, cleanup intent, evidence manifests; no runtime adapter |\n| Runtime adapter contract | Implemented — disabled | Strict Podman spec and capability manifest; lifecycle methods fail closed; no Podman invocation or provisioning |
 
 A unit-test pass is not proof of compatibility with a physical Kodachi 10 installation. Do not describe planned capabilities as operational until implementation, tests, security review, and target-host validation are complete.
 
@@ -197,7 +197,7 @@ Host inventory endpoints are read-only. POST endpoints accept bounded proposals 
 | GET | /api/v1/host/compatibility | OS, desktop, and selected service indicators |
 | GET | /api/v1/host/inventory | Presence of allowlisted security/lab binaries |
 | GET | /api/v1/labs/runtime/podman | Read-only Podman capability metadata |
-| GET | /api/v1/labs/runtime/preflight | Read-only host/process isolation indicators |
+| GET | /api/v1/labs/runtime/preflight | Read-only host/process isolation indicators |\n| GET | /api/v1/labs/runtime/adapter | Disabled adapter capability manifest |
 
 Example health response:
 
@@ -390,7 +390,7 @@ The Labs workspace now provides a profile catalog and plan-only lifecycle regist
 
 - Rootless Podman and disposable VM profile contracts; runtime provisioning adapters remain disabled.
 - Read-only Podman probe reports version, rootless metadata, and reported security features; it performs no runtime mutations.
-- Read-only isolation preflight reports namespace maps, subordinate ID range presence, current-process namespace/security indicators, cgroup controllers, and Podman rootless metadata; `ready` is not sandbox certification.
+- Read-only isolation preflight reports namespace maps, subordinate ID range presence, current-process namespace/security indicators, cgroup controllers, and Podman rootless metadata; `ready` is not sandbox certification.\n- Runtime adapter contract validates a pinned-image, rootless, network-none, read-only-rootfs policy; create/start/stop/delete remain disabled.
 - Deny-all network policy only; no host networking, host mounts, devices, capabilities, privileged mode, or port forwarding.
 - Bounded resource requests: 1–4 CPU, 512–8192 MiB RAM, 2–40 GiB disk, and 15–240 minute planned TTL.
 - Human approval is SHA-256-bound to the exact canonical lab proposal.
