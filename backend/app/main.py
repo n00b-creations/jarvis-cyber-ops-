@@ -9,6 +9,10 @@ from app.orchestration import (
 from app.podman_inspector import inspect_podman
 from app.lab_preflight import inspect_lab_isolation
 from app.runtime_adapter import get_podman_adapter_manifest
+from app.lifecycle_supervisor import (
+    TTLPlanRequest, TTLCancelRequest, schedule_ttl_plan, cancel_ttl_plan,
+    sweep_due_ttl_plans, lifecycle_status, lifecycle_evidence,
+)
 from app.lab_management import (
     LAB_PROFILES, LabProposal, LabApproval, CleanupRequest, EvidenceManifest,
     create_lab_plan, list_labs, approve_lab_plan, request_cleanup_plan,
@@ -163,6 +167,47 @@ def evidence(lab_id: str):
         raise HTTPException(status_code=404, detail="Lab plan not found")
     return {"lab_id": lab_id, "manifests": manifests, "artifact_bytes_stored": False}
 
+
+
+@app.post("/api/v1/labs/{lab_id}/lifecycle/schedule")
+def schedule_lab_ttl(lab_id: str, request: TTLPlanRequest):
+    try:
+        return schedule_ttl_plan(lab_id, request)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/labs/{lab_id}/lifecycle/cancel")
+def cancel_lab_ttl(lab_id: str, request: TTLCancelRequest):
+    try:
+        return cancel_ttl_plan(lab_id, request)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/labs/{lab_id}/lifecycle")
+def lab_lifecycle(lab_id: str):
+    try:
+        return lifecycle_status(lab_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/labs/{lab_id}/lifecycle/evidence")
+def lab_lifecycle_evidence(lab_id: str):
+    try:
+        return lifecycle_evidence(lab_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/labs/lifecycle/sweep")
+def sweep_lab_lifecycle():
+    return sweep_due_ttl_plans()
 
 @app.get("/api/v1/labs/{lab_id}/audit")
 def lab_audit_events(lab_id: str):
