@@ -116,3 +116,10 @@ Every test requires both explicit disposable-host environment acknowledgements a
 **Not established by this harness:** external-vantage network egress denial, DNS behavior beyond the container route-table observation, CPU/memory/PID behavior under adversarial load, disk quota enforcement, TTL expiry, cancellation through a supervisor, cleanup after daemon/host failure, signed evidence, or Kodachi 10 compatibility. No test result is claimed until an operator runs the suite on an approved disposable Kodachi-compatible host and retains its output.
 
 **Gate remains closed:** the production adapter is still disabled. Do not enable lifecycle methods based on configuration inspection alone. TTL supervision, cancellation, immutable runtime identity binding, signed lifecycle evidence, independent network verification, and security review remain required.
+
+
+## Phase 3C — TTL plan supervisor and lifecycle evidence (implemented, plan-only)
+
+A separate lifecycle module now records an approved proposal's TTL as a digest-bound plan, supports explicit cancellation, and provides an operator-triggered expiry sweep. The sweep transitions due entries to `expired_plan_only`; it does not run continuously and does not stop or delete containers. Lifecycle events are linked with per-lab SHA-256 hashes, and the evidence endpoint recomputes the chain to detect accidental or unauthorized record edits.
+
+The evidence is **hash-chained, not digitally signed**. There is no protected signing key, external timestamp authority, immutable remote store, runtime/container identity binding, or cleanup attestation. A valid chain proves only internal consistency of the records returned by this local database. Runtime operations remain disabled.
