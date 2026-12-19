@@ -47,8 +47,8 @@ function OperationsCore() {
         ))}
       </Instances>
       <gridHelper args={[18, 36, "#174b5a", "#102b3a"]} position={[0, -2.25, 0]} />
+      <group position={[-3.8, 2.25, 0]}>
       <Container
-        position={[-3.8, 2.25, 0]}
         sizeX={2.6}
         sizeY={0.78}
         padding={10}
@@ -62,6 +62,7 @@ function OperationsCore() {
         <Text fontSize={13} color="#e4f4fa">OPS LAYER · {activeLayer}</Text>
         <Text fontSize={9} color="#86a9bb">LOCAL · APPROVAL-GATED</Text>
       </Container>
+      </group>
     </>
   );
 }
