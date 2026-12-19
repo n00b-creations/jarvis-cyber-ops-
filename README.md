@@ -468,3 +468,18 @@ npm run build
 ```
 
 The 3D scene is designed to degrade gracefully when WebGL is unavailable. Test on the target Kodachi 10 hardware before treating rendering performance, touch behavior, or browser/GPU compatibility as verified.
+
+
+## 13. Passive topology telemetry (v0.4.1)
+
+Mission Control now renders observed local interface topology from the read-only endpoint `GET /api/v1/topology/snapshot`.
+
+- Reads interface names and operational state from `/sys/class/net`.
+- Detects the presence of a default route using `/proc/net/route`.
+- Returns normalized nodes and edges, UTC observation time, and deterministic SHA-256 snapshot identifier.
+- Frontend refreshes the topology snapshot every 10 seconds using TanStack Query.
+- 3D node positions are generated from the observed interfaces and route metadata rather than a fixed set of decorative nodes.
+
+**Data minimization:** no assigned IP addresses, gateway IP addresses, MAC addresses, DNS names, packet contents, or remote hosts are collected. No active probing, scanning, packet capture, or network configuration changes occur.
+
+**Current limits:** this is a point-in-time local interface snapshot, not a LAN asset map or event stream. Durable event history, WebSocket/SSE streaming, multi-host collection, alert correlation, and validated attack paths are not implemented. Target Kodachi 10 hardware validation remains outstanding.
