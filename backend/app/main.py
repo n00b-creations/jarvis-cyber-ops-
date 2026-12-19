@@ -22,8 +22,8 @@ from app.lab_management import (
 
 app = FastAPI(
     title="Jarvis Cyber Operations API",
-    version="0.3.0",
-    description="Local read-only host inspector with plan-only agent and isolated-lab management.",
+    version="0.4.1",
+    description="Local read-only host and topology inspector with plan-only agent and isolated-lab management.",
 )
 app.add_middleware(
     CORSMiddleware,
@@ -39,7 +39,7 @@ def health():
     return {
         "status": "ok",
         "mode": "read-only-plus-plan-only",
-        "version": "0.3.0",
+        "version": "0.4.1",
         "runtime_adapters_enabled": False,
     }
 
