@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.host import discover_tools, inspect_host
+from app.network_topology import collect_topology
 from app.agent_registry import AGENTS
 from app.orchestration import (
     ApprovalRequest, TaskProposal, create_task, list_tasks, approve_task, audit_for_task,
@@ -51,6 +52,12 @@ def compatibility():
 @app.get("/api/v1/host/inventory")
 def inventory():
     return {"tools": discover_tools()}
+
+
+@app.get("/api/v1/topology/snapshot")
+def topology_snapshot():
+    """Passive local interface topology; no active discovery or packet capture."""
+    return collect_topology()
 
 
 @app.get("/api/v1/agents")
