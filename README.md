@@ -406,3 +406,20 @@ The Labs workspace now provides a profile catalog and plan-only lifecycle regist
 See [Isolated Lab Management](docs/ISOLATED-LAB-MANAGEMENT.md).
 
 **Important:** resource limits and network settings are currently validated policy metadata, not runtime-enforced controls. Do not use this version as an actual sandbox for untrusted code or malware. Runtime adapters require separate implementation, threat modeling, integration tests, and host validation.
+
+
+### TTL plan supervision and lifecycle evidence (Phase 3C)
+
+The lifecycle supervisor adds explicit, plan-only TTL scheduling, cancellation, expiry marking, and per-lab SHA-256 hash-chained event evidence.
+
+- TTL is derived from the approved lab proposal and bound to its immutable proposal digest.
+- Scheduling requires an approved plan and an explicit operator confirmation.
+- Cancellation records intent only; it does not stop a container or VM.
+- The operator-triggered sweep marks elapsed plans as `expired_plan_only`; it is not a background daemon or runtime watchdog.
+- Lifecycle evidence recomputes the event hash chain and reports whether the returned records are internally consistent.
+- Evidence is **not digitally signed** and has no external trust anchor. It does not bind to a runtime/container identity or prove cleanup.
+- Runtime adapter lifecycle operations remain disabled.
+
+Endpoints: `POST /api/v1/labs/{id}/lifecycle/schedule`, `POST /api/v1/labs/{id}/lifecycle/cancel`, `GET /api/v1/labs/{id}/lifecycle`, `GET /api/v1/labs/{id}/lifecycle/evidence`, and `POST /api/v1/labs/lifecycle/sweep`.
+
+See [API reference](docs/API.md) and [Isolated Lab Management](docs/ISOLATED-LAB-MANAGEMENT.md).
