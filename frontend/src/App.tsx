@@ -30,7 +30,12 @@ async function getHost(): Promise<Host> {
   if (!response.ok) throw new Error("Local API returned an error.");
   return response.json() as Promise<Host>;
 }
-async function getTopology(): Promise<TopologySnapshot> {\n  const response = await fetch(`${API}/api/v1/topology/snapshot`);\n  if (!response.ok) throw new Error("Topology endpoint returned an error.");\n  return response.json() as Promise<TopologySnapshot>;\n}\nasync function getInventory(): Promise<{ tools: Tool[] }> {
+async function getTopology(): Promise<TopologySnapshot> {
+  const response = await fetch(`${API}/api/v1/topology/snapshot`);
+  if (!response.ok) throw new Error("Topology endpoint returned an error.");
+  return response.json() as Promise<TopologySnapshot>;
+}
+async function getInventory(): Promise<{ tools: Tool[] }> {
   const response = await fetch(`${API}/api/v1/host/inventory`);
   if (!response.ok) throw new Error("Local API returned an error.");
   return response.json() as Promise<{ tools: Tool[] }>;
@@ -40,7 +45,8 @@ export default function App() {
   const queryClient = useQueryClient();
   const [active, setActive] = useState("Mission Control");
   const hostQuery = useQuery({ queryKey: ["host", "compatibility"], queryFn: getHost, retry: false, refetchInterval: 30000 });
-  const inventoryQuery = useQuery({ queryKey: ["host", "inventory"], queryFn: getInventory, retry: false, refetchInterval: 30000 });\n  const topologyQuery = useQuery({ queryKey: ["topology", "snapshot"], queryFn: getTopology, retry: false, refetchInterval: 10000 });
+  const inventoryQuery = useQuery({ queryKey: ["host", "inventory"], queryFn: getInventory, retry: false, refetchInterval: 30000 });
+  const topologyQuery = useQuery({ queryKey: ["topology", "snapshot"], queryFn: getTopology, retry: false, refetchInterval: 10000 });
   const host = hostQuery.data ?? null;
   const tools = inventoryQuery.data?.tools ?? [];
   const busy = hostQuery.isFetching || inventoryQuery.isFetching || topologyQuery.isFetching;
