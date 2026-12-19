@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import AgentWorkspace from "./AgentWorkspace";
 import LabWorkspace from "./LabWorkspace";
-import MissionViewport from "./MissionViewport";
+const MissionViewport = lazy(() => import("./MissionViewport"));
 import { Button } from "./components/ui/button";
 import {
   Activity, Bot, Bug, Cpu, FileText, Gauge, HardDrive, LayoutDashboard,
@@ -89,7 +89,9 @@ export default function App() {
           <div className="hero-orb"><div className="orb-core"><Bot size={43}/></div></div>
         </section>
 
-        <MissionViewport hostConnected={Boolean(host)} installedTools={installed.length} totalTools={tools.length} />
+        <Suspense fallback={<div className="mission-loading">Loading spatial operations viewport…</div>}>
+          <MissionViewport hostConnected={Boolean(host)} installedTools={installed.length} totalTools={tools.length} />
+        </Suspense>
 
         <section className="metrics">
           <article className="metric"><span><Gauge size={14}/> HOST PROFILE</span><strong>{host?.os?.codename ?? "Unknown"}</strong><small>{host?.os?.pretty_name ?? "Waiting for local API"}</small></article>
