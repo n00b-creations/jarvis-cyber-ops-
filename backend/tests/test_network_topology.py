@@ -40,7 +40,7 @@ class NetworkTopologyTests(unittest.TestCase):
 
     def test_ignores_invalid_interface_names_and_normalizes_state(self):
         self.add_interface("eth0", "unexpected-state")
-        self.add_interface("../bad", "up")
+        self.add_interface("bad name", "up")
         result = collect_topology(self.net, self.route)
         self.assertEqual(result["summary"]["interface_count"], 1)
         interface = next(node for node in result["nodes"] if node["kind"] == "interface")
