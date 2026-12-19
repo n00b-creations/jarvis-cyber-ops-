@@ -63,3 +63,20 @@
 .lab-adapter-check{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #29364a;border-radius:8px;background:rgba(12,20,32,.58)}
 .lab-adapter-check b{color:#d9e2ed;font-size:11px}
 .lab-adapter-check span{color:#e5c78e;font-size:9px;font-weight:700;letter-spacing:.06em}
+
+@tailwind utilities;
+
+/* Spatial Mission Control viewport */
+.mission-viewport{height:430px;position:relative;isolation:isolate;overflow:hidden;border:1px solid #245267;border-radius:16px;margin:18px 0;background:radial-gradient(ellipse at 50% 48%,#12394b 0%,#091a2a 50%,#07111d 100%);box-shadow:inset 0 0 80px #0a667333}
+.mission-viewport canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;touch-action:pan-y}
+.mission-overlay{position:absolute;z-index:2;left:20px;right:20px;display:flex;justify-content:space-between;gap:16px;pointer-events:none}
+.mission-overlay-top{top:18px;align-items:flex-start}.mission-title h2{font-size:24px;margin:6px 0}.mission-title h2 em{font-style:normal;color:#55e2d0}.mission-title p{margin:0;color:#7897ad;font-size:10px}
+.mission-health{display:flex;align-items:center;gap:8px;color:#7ee1c5;font:9px 'IBM Plex Mono';letter-spacing:.08em;background:#061724d9;border:1px solid #24515c;border-radius:7px;padding:9px 11px}
+.mission-health small{display:block;color:#d8ad6c;font-size:8px;margin-left:8px}
+.health-dot{width:7px;height:7px;background:#39d6a5;border-radius:50%;box-shadow:0 0 12px #39d6a5}.health-dot.offline{background:#d4a65f;box-shadow:0 0 10px #d4a65f}
+.mission-overlay-bottom{bottom:16px;align-items:flex-end}.mission-layer-switch{display:flex;gap:6px;pointer-events:auto}.layer-button{border:1px solid #315065;background:#071725e8;color:#8eaabd;border-radius:6px;padding:8px 11px;font:9px 'IBM Plex Mono';cursor:pointer}.layer-button.selected{border-color:#47cabb;background:#12413e;color:#8ff1e3;box-shadow:0 0 16px #35cabb25}
+.mission-readout{display:flex;gap:14px;color:#7192a8;font:8px 'IBM Plex Mono';text-align:right}.mission-readout span{display:grid;gap:4px}.mission-readout b{color:#c6d9e5;font-weight:500}
+.mission-hint{position:absolute;left:22px;top:50%;transform:translateY(35px);color:#5e8399;font:8px 'IBM Plex Mono';letter-spacing:.12em;pointer-events:none}
+.webgl-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#c4d8e5;font-size:12px}
+.workspace-placeholder{min-height:220px}.workspace-placeholder h2{margin:12px 0}.workspace-placeholder p{max-width:620px;color:#8ea6bb;font-size:13px;line-height:1.7}
+@media(max-width:700px){.mission-viewport{height:360px}.mission-overlay{left:12px;right:12px}.mission-health{font-size:8px;padding:7px}.mission-health small{display:none}.mission-readout{display:none}.mission-title h2{font-size:20px}.mission-hint{top:auto;bottom:62px;transform:none;left:14px}}
