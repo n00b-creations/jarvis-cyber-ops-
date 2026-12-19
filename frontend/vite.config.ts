@@ -4,5 +4,20 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   server: { host: "127.0.0.1", port: 5173, strictPort: true },
-  preview: { host: "127.0.0.1" }
+  preview: { host: "127.0.0.1" },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("/node_modules/")) return undefined;
+          if (id.includes("/node_modules/three/")) return "three";
+          if (id.includes("/node_modules/@react-three/uikit")) return "uikit";
+          if (id.includes("/node_modules/@react-three/")) return "r3f";
+          if (id.includes("/node_modules/@tanstack/")) return "tanstack";
+          if (id.includes("/node_modules/react-dom/") || id.includes("/node_modules/react/") || id.includes("/node_modules/scheduler/")) return "react-vendor";
+          return undefined;
+        },
+      },
+    },
+  },
 });
