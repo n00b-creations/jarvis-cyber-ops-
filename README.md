@@ -5,7 +5,7 @@
 
 ![Status](https://img.shields.io/badge/status-foundation%20phase-16b8a6) ![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-3178c6) ![Backend](https://img.shields.io/badge/backend-FastAPI-009688) ![Host access](https://img.shields.io/badge/host%20access-read--only-success)
 
-> **Status:** This is an early implementation foundation, not a finished autonomous cyber platform. The Mission Control shell, local read-only API, host indicators, allowlisted tool discovery, launcher, and starter tests are implemented. AI orchestration, voice automation, tool execution, container/VM lifecycle management, and native Kodachi dashboard embedding are not implemented. The visual above is illustrative concept art, not a screenshot of a running application.
+> **Status:** This is an actively developed companion foundation, not a finished autonomous cyber platform. The React Mission Control shell now includes a Three.js / React Three Fiber spatial viewport, in-scene HUD, cached host queries, and a responsive DOM dashboard. Agent orchestration and lab lifecycle remain plan-only; voice automation, tool execution, production container/VM lifecycle, and native Kodachi dashboard embedding are not implemented. The visual above is illustrative concept art, not a screenshot of a running application.
 
 ## 1. Vision and scope
 
@@ -40,7 +40,7 @@ The first milestone deliberately prioritizes local-only APIs and read-only host 
 
 | Capability | Status | Notes |
 |---|---|---|
-| React + TypeScript Mission Control shell | Implemented | Local dashboard shell |
+| React + TypeScript Mission Control shell | Implemented | Responsive dashboard with spatial 3D viewport |
 | FastAPI local backend | Implemented | Health, compatibility, inventory GET endpoints |
 | OS / desktop detection | Implemented | Reads os-release; detects XFCE and Cairo Dock indicators |
 | Security-tool discovery | Implemented | Fixed binary allowlist; presence only |
@@ -113,6 +113,7 @@ jarvis-cyber-ops-/
 ├── docs/
 │   ├── images/mission-control-concept.svg
 │   ├── architecture/system-architecture.md
+│   ├── SPATIAL-MISSION-CONTROL.md
 │   ├── COMPATIBILITY-KODACHI-10.md
 │   ├── SECURITY-BOUNDARIES.md
 │   └── ROADMAP.md
