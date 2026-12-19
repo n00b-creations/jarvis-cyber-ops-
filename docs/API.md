@@ -28,3 +28,8 @@ All endpoints bind to the local loopback API. Host inspection endpoints are read
 - `GET /api/v1/labs/{id}/audit`
 
 Lab endpoints are a plan and metadata registry only. Podman and VM adapters are disabled. The adapter manifest reports enforcement as unverified; it is not an execution interface. Evidence endpoints store metadata only, not files.
+
+
+## TTL and lifecycle evidence (plan-only)
+
+The lifecycle supervisor stores a digest-bound TTL plan after operator approval. The explicit sweep endpoint marks elapsed plans as `expired_plan_only`; it is not a background watchdog and does not stop or delete a runtime. Cancellation records intent only. Events are linked by per-lab SHA-256 hashes and can be verified through the lifecycle evidence endpoint. The chain is **not digitally signed**, has no external trust anchor, and does not establish runtime identity or cleanup. Runtime adapters remain disabled.
