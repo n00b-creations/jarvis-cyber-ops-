@@ -477,5 +477,6 @@ The Android/Termux node is a separate mobile execution environment for persisten
 - [Android JARVIS node specification](docs/ANDROID-JARVIS-NODE.md)
 - [Mobile node architecture](docs/architecture/android-mobile-node.md)
 - [Mobile node threat model](docs/security/android-mobile-node-threat-model.md)
+- [OCA installer audit — Samsung Galaxy Z Fold4](docs/security/OCA-INSTALLER-AUDIT-FOLD4.md)
 
 The OCA installer is not approved for blind one-command execution. Pin and review its scripts, disable unnecessary services, replace permissive network defaults, and complete the security acceptance checklist before installation. Official OpenClaw Android companion support and community Termux gateway hosting are documented as separate deployment models.
