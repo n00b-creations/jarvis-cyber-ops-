@@ -57,7 +57,8 @@ export default function App() {
   async function refresh() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["host", "compatibility"] }),
-      queryClient.invalidateQueries({ queryKey: ["host", "inventory"] }),\n      queryClient.invalidateQueries({ queryKey: ["topology", "snapshot"] })
+      queryClient.invalidateQueries({ queryKey: ["host", "inventory"] }),
+      queryClient.invalidateQueries({ queryKey: ["topology", "snapshot"] })
     ]);
   }
 
