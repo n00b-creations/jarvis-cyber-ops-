@@ -17,6 +17,7 @@ type Host = {
   inspection_mode?: string;
 };
 type Tool = { binary: string; purpose: string; installed: boolean; path: string };
+type TopologySnapshot = { schema_version: string; snapshot_id: string; generated_at: string; telemetry_status: string; summary: { interface_count: number; default_route_present: boolean }; nodes: { id: string; kind: string; label: string; state: string; default_route?: boolean; loopback?: boolean }[]; edges: { source: string; target: string; kind: string }[] };
 const API = "http://127.0.0.1:8765";
 const nav = [
   ["Mission Control", LayoutDashboard], ["Red Team", Bug], ["Blue Team", ShieldCheck],
@@ -29,7 +30,7 @@ async function getHost(): Promise<Host> {
   if (!response.ok) throw new Error("Local API returned an error.");
   return response.json() as Promise<Host>;
 }
-async function getInventory(): Promise<{ tools: Tool[] }> {
+async function getTopology(): Promise<TopologySnapshot> {\n  const response = await fetch(`${API}/api/v1/topology/snapshot`);\n  if (!response.ok) throw new Error("Topology endpoint returned an error.");\n  return response.json() as Promise<TopologySnapshot>;\n}\nasync function getInventory(): Promise<{ tools: Tool[] }> {
   const response = await fetch(`${API}/api/v1/host/inventory`);
   if (!response.ok) throw new Error("Local API returned an error.");
   return response.json() as Promise<{ tools: Tool[] }>;
@@ -39,10 +40,10 @@ export default function App() {
   const queryClient = useQueryClient();
   const [active, setActive] = useState("Mission Control");
   const hostQuery = useQuery({ queryKey: ["host", "compatibility"], queryFn: getHost, retry: false, refetchInterval: 30000 });
-  const inventoryQuery = useQuery({ queryKey: ["host", "inventory"], queryFn: getInventory, retry: false, refetchInterval: 30000 });
+  const inventoryQuery = useQuery({ queryKey: ["host", "inventory"], queryFn: getInventory, retry: false, refetchInterval: 30000 });\n  const topologyQuery = useQuery({ queryKey: ["topology", "snapshot"], queryFn: getTopology, retry: false, refetchInterval: 10000 });
   const host = hostQuery.data ?? null;
   const tools = inventoryQuery.data?.tools ?? [];
-  const busy = hostQuery.isFetching || inventoryQuery.isFetching;
+  const busy = hostQuery.isFetching || inventoryQuery.isFetching || topologyQuery.isFetching;
   const error = hostQuery.isError || inventoryQuery.isError ? "Local API unavailable. Start the FastAPI backend on 127.0.0.1:8765." : "";
   const installed = useMemo(() => tools.filter(tool => tool.installed), [tools]);
   const compat = host?.compatibility ?? {};
@@ -56,7 +57,7 @@ export default function App() {
   async function refresh() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["host", "compatibility"] }),
-      queryClient.invalidateQueries({ queryKey: ["host", "inventory"] })
+      queryClient.invalidateQueries({ queryKey: ["host", "inventory"] }),\n      queryClient.invalidateQueries({ queryKey: ["topology", "snapshot"] })
     ]);
   }
 
@@ -90,7 +91,7 @@ export default function App() {
         </section>
 
         <Suspense fallback={<div className="mission-loading">Loading spatial operations viewport…</div>}>
-          <MissionViewport hostConnected={Boolean(host)} installedTools={installed.length} totalTools={tools.length} />
+          <MissionViewport hostConnected={Boolean(host)} installedTools={installed.length} totalTools={tools.length} topology={topologyQuery.data ?? null} />
         </Suspense>
 
         <section className="metrics">
