@@ -51,3 +51,12 @@ Unrestricted autonomous hacking, remote command-and-control, direct system modif
 **Preserved controls:** Agent and Labs workspaces remain separate views. Approval remains plan-only; Podman runtime lifecycle remains disabled. No arbitrary command execution, container provisioning, or Kodachi system-file modification is introduced.
 
 **Not yet verified:** physical Kodachi 10 GPU/browser compatibility, mobile touch behavior on target hardware, real telemetry ingestion, multi-monitor behavior, and performance under large node counts. `r3f-perf` is available for development profiling but should be used during local visual tuning.
+
+
+## Phase 4B — Passive topology telemetry foundation (implemented; target-host validation pending)
+
+**Implemented:** read-only sysfs/procfs topology collector; normalized host/interface/default-route node and edge schema; deterministic snapshot hash; timestamped snapshots; API endpoint `GET /api/v1/topology/snapshot`; frontend TanStack Query polling every 10 seconds; scene nodes now derive from observed local interface metadata rather than fixed placeholder nodes; explicit privacy flags and tests for parsing, missing metadata, invalid names, default-route flags, and stable hashes.
+
+**Scope:** local interfaces only. No assigned IP, gateway IP, MAC, packet, DNS, or remote asset collection. No active probes, scans, packet capture, or network changes.
+
+**Not implemented:** durable event history, SSE/WebSocket streaming, multi-host collection, LAN discovery, alert correlation, or verified attack-path visualization. Target Kodachi host validation remains outstanding.
