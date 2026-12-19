@@ -468,3 +468,14 @@ npm run build
 ```
 
 The 3D scene is designed to degrade gracefully when WebGL is unavailable. Test on the target Kodachi 10 hardware before treating rendering performance, touch behavior, or browser/GPU compatibility as verified.
+
+
+## 20. Android JARVIS execution node (architecture defined; deployment pending)
+
+The Android/Termux node is a separate mobile execution environment for persistent agent workloads. It does not replace Mission Control or modify Kodachi. The initial design uses a community Termux/OpenClaw hosting path, private authenticated access, loopback-first services, SSH key-only authentication, and explicit approval boundaries. The node is **designed only**; installation, gateway hosting, remote access, and device verification have not been performed.
+
+- [Android JARVIS node specification](docs/ANDROID-JARVIS-NODE.md)
+- [Mobile node architecture](docs/architecture/android-mobile-node.md)
+- [Mobile node threat model](docs/security/android-mobile-node-threat-model.md)
+
+The OCA installer is not approved for blind one-command execution. Pin and review its scripts, disable unnecessary services, replace permissive network defaults, and complete the security acceptance checklist before installation. Official OpenClaw Android companion support and community Termux gateway hosting are documented as separate deployment models.
