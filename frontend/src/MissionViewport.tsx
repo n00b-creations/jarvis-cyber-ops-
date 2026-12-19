@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import { Instances, Instance, OrbitControls } from "@react-three/drei";
 import { Container, Text } from "@react-three/uikit";
 import { Suspense } from "react";
+import { Perf } from "r3f-perf";
 import { create } from "zustand";
 
 type Layer = "CORE" | "RED" | "BLUE" | "DFIR";
@@ -82,6 +83,7 @@ export default function MissionViewport({ hostConnected, installedTools, totalTo
         fallback={<div className="webgl-fallback">3D rendering is unavailable. Use the operational panels below.</div>}
       >
         <Suspense fallback={null}>
+          {import.meta.env.DEV && <Perf position="top-left" minimal />}
           <OperationsCore />
           <OrbitControls enableDamping dampingFactor={0.08} enablePan={false} minDistance={5.5} maxDistance={10} />
         </Suspense>
