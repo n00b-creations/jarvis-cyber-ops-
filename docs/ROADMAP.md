@@ -51,3 +51,14 @@ Unrestricted autonomous hacking, remote command-and-control, direct system modif
 **Preserved controls:** Agent and Labs workspaces remain separate views. Approval remains plan-only; Podman runtime lifecycle remains disabled. No arbitrary command execution, container provisioning, or Kodachi system-file modification is introduced.
 
 **Not yet verified:** physical Kodachi 10 GPU/browser compatibility, mobile touch behavior on target hardware, real telemetry ingestion, multi-monitor behavior, and performance under large node counts. `r3f-perf` is available for development profiling but should be used during local visual tuning.
+
+
+## Phase 6 — Android mobile execution node (architecture defined; implementation pending)
+
+**Defined:** Android/Termux node role; distinction between official OpenClaw Android companion support and community Termux Gateway hosting; trust boundaries; proposed health/capability/task protocol; installer review requirements; private-network access model; SSH key-only baseline; threat model; operational and security acceptance criteria.
+
+**Not implemented:** Android installation, OCA runtime, OpenClaw gateway on device, Tailscale enrollment, SSH configuration, code-server deployment, node API, Mission Control node registry, remote task submission, or mobile execution. No device has been tested.
+
+**Next gate:** inspect and pin the complete OCA installer dependency chain; produce a minimal hardened installation profile; validate loopback-only listeners and key-only SSH; test Termux persistence and Android process/battery behavior on the target phone. Add read-only node health visibility before implementing task submission.
+
+**Execution gate:** keep remote task execution disabled until signed/ authenticated task envelopes, nonce/replay rejection, capability allowlists, approval-digest binding, bounded execution, cancellation, result validation, and audit correlation have passed negative and integration tests.
