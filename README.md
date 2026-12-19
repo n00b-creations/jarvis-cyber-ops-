@@ -423,3 +423,47 @@ The lifecycle supervisor adds explicit, plan-only TTL scheduling, cancellation, 
 Endpoints: `POST /api/v1/labs/{id}/lifecycle/schedule`, `POST /api/v1/labs/{id}/lifecycle/cancel`, `GET /api/v1/labs/{id}/lifecycle`, `GET /api/v1/labs/{id}/lifecycle/evidence`, and `POST /api/v1/labs/lifecycle/sweep`.
 
 See [API reference](docs/API.md) and [Isolated Lab Management](docs/ISOLATED-LAB-MANAGEMENT.md).
+
+
+## 12. Spatial Mission Control frontend (v0.4.0)
+
+The frontend now includes a Three.js operations viewport built with React Three Fiber. The 3D canvas is the spatial center of Mission Control; conventional status, inventory, and workflow panels remain in the DOM for accessibility, responsive layout, and readable operational data.
+
+### Frontend stack
+
+- React 19 + TypeScript + Vite.
+- Three.js + React Three Fiber for the scene and interaction.
+- Drei for orbit controls and instanced scene objects.
+- `@react-three/uikit` for a compact in-scene spatial HUD.
+- Tailwind CSS utilities with a small shadcn-style Button primitive.
+- Zustand for shared spatial-layer selection.
+- TanStack Query for cached host queries, refresh, and 30-second polling.
+- `r3f-perf` is installed for development-time render profiling.
+
+### Current 3D viewport
+
+- Interactive orbital core, rings, node markers, and floor grid.
+- Core / Red / Blue / DFIR layer selection updates the scene accent and spatial HUD.
+- Orbit and zoom controls; touch-friendly canvas sizing.
+- Demand rendering and capped device-pixel ratio.
+- DOM overlay readouts for host-link state, inventory count, and execution policy.
+- WebGL fallback message when the browser cannot create a rendering context.
+
+The scene is an interface visualization, not a live network topology. Node positions are illustrative until backed by authorized inventory or telemetry data. Host status and tool counts come from the existing local read-only API. The UI polls those endpoints; a WebSocket/SSE telemetry stream is not yet implemented.
+
+### Preserved capabilities and security boundaries
+
+The existing Agent and Labs workspaces remain separate views. Agent proposals and approvals remain plan-only. Lab profiles, preflight, disabled Podman adapter contract, TTL plans, and hash-chained lifecycle evidence remain available through the Labs workspace. No container or VM lifecycle action has been enabled by the 3D frontend.
+
+The UI does not embed itself into Kodachi's native Tauri/Svelte dashboard and does not modify Kodachi system files. It remains a separate user-space companion. Native dashboard integration is still unverified and is not claimed.
+
+### Frontend development
+
+```bash
+cd frontend
+npm install
+npm run dev
+npm run build
+```
+
+The 3D scene is designed to degrade gracefully when WebGL is unavailable. Test on the target Kodachi 10 hardware before treating rendering performance, touch behavior, or browser/GPU compatibility as verified.
