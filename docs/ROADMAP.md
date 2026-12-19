@@ -40,3 +40,14 @@ Unrestricted autonomous hacking, remote command-and-control, direct system modif
 
 
 **Phase 3C — TTL plan supervisor and lifecycle evidence (implemented, plan-only):** explicit schedule/cancel/sweep API, TTL derived from the approved proposal, immutable proposal-digest binding, idempotent expiry marking, and per-lab SHA-256 hash-chained lifecycle events with a verifier. This is not a background watchdog; expiry does not stop a runtime. No digital signatures, external trust anchor, runtime identity binding, or cleanup proof exists. Runtime adapter remains disabled.
+
+
+## Phase 4A — Spatial Mission Control frontend (implemented; target-host validation pending)
+
+**Implemented:** React 19 / TypeScript / Vite frontend dependency alignment; Three.js and React Three Fiber canvas; Drei orbit controls and instanced node markers; `@react-three/uikit` in-scene HUD; Zustand spatial-layer state; TanStack Query host-data cache and polling; Tailwind utility configuration and shadcn-style Button primitive; responsive DOM overlays; capped DPR, demand rendering, and WebGL fallback.
+
+**Visualization limits:** the orbital core, rings, node markers, and grid are illustrative scene geometry, not a discovered network topology. Host and tool counts are backed by the existing read-only API; the scene itself is not yet bound to live topology or telemetry. TanStack Query currently polls host endpoints every 30 seconds; WebSocket/SSE ingestion is not implemented.
+
+**Preserved controls:** Agent and Labs workspaces remain separate views. Approval remains plan-only; Podman runtime lifecycle remains disabled. No arbitrary command execution, container provisioning, or Kodachi system-file modification is introduced.
+
+**Not yet verified:** physical Kodachi 10 GPU/browser compatibility, mobile touch behavior on target hardware, real telemetry ingestion, multi-monitor behavior, and performance under large node counts. `r3f-perf` is available for development profiling but should be used during local visual tuning.
