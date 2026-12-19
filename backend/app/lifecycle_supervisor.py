@@ -15,7 +15,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from app.lab_management import DB_PATH
+from app.lab_management import DB_PATH, _db as _ensure_lab_schema
 
 GENESIS_HASH = "0" * 64
 
@@ -42,6 +42,10 @@ def _canonical(value: dict) -> str:
 
 
 def _connect():
+    # Ensure the canonical lab tables exist even when the first lifecycle request
+    # references an unknown lab ID in a fresh state directory.
+    lab_db = _ensure_lab_schema()
+    lab_db.close()
     DB_PATH.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     db = sqlite3.connect(DB_PATH, timeout=5, isolation_level=None)
     db.row_factory = sqlite3.Row
