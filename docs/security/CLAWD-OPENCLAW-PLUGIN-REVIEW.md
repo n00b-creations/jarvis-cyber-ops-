@@ -148,3 +148,58 @@ Also capture the exact local repository remote and current commit before any sou
 - Android adapter: proposed only; not implemented.
 - OpenClaw Gateway installation: not performed.
 - Remote task execution: disabled/not implemented.
+
+
+## Additional runtime findings — complete supplied plugin runtime
+
+The user subsequently supplied the complete `hooks/openclaw-plugin/index.js` and the plugin manifest.
+
+### CDO-09 — Transport is loopback-bound, but the receiver is not authenticated
+
+**Verified in supplied source:** `postJsonToClawd()` (implemented as `postStateToClawd()` and `postJsonToPort()`) uses Node's `http.request` with `hostname: "127.0.0.1"`, path `/state`, and POST. The candidate ports are the cached port, a runtime-config port accepted only when `runtime.json` declares `app: "clawd-on-desk"`, and legacy ports 23333–23337. The request has a one-second timeout. The response is treated as Clawd when the `x-clawd-server` header equals `clawd-on-desk`.
+
+**Risk:** the response header is identification, not authentication. A different local process that binds a candidate port can impersonate the receiver and obtain telemetry. The runtime configuration's app marker does not authenticate the process listening on that port.
+
+**Required change:** Android transport must use an authenticated local receiver (for example, a random per-install secret stored with restrictive file permissions and compared in constant time), a fixed loopback destination, and a configured port rather than scanning legacy ports. Never put the token in logs or event payloads. Consider a Unix-domain socket if supported by both endpoints. Add tests for wrong/missing token, spoofed response header, wrong port, timeout, connection refusal, and oversized response.
+
+### CDO-10 — One-second timeout is present, but request/response bounds are incomplete
+
+**Verified in supplied source:** the HTTP request sets `timeout: 1000`, destroys the request on timeout, and resolves false on request errors. The response body is drained with `res.resume()`; no response body is parsed.
+
+**Risk:** no explicit response-size cap or event-payload-size cap is visible. Several payload values originate in event/context fields and are not length-limited. A malicious or faulty local listener could send an unbounded response stream. Node's request timeout behavior should be regression-tested rather than assumed to be a total wall-clock deadline for every phase.
+
+**Required change:** enforce a small maximum serialized event size before writing, cap response bytes, enforce an overall deadline, and stop reading/destroy the response when a limit is exceeded.
+
+### CDO-11 — Session and host metadata are transmitted
+
+**Verified in supplied source:** payload fields include `session_id`, `session_title` (actually derived from the OpenClaw agent display name), `cwd`, `agent_pid`, optional source PID/process chain/editor, tool name/tool-use ID, run ID, and call ID. The payload also includes agent ID, hook source, state, event, and selected event metadata such as session-end reason or an error-present boolean.
+
+**Positive boundary:** the supplied implementation does not serialize prompt text, model input/output, tool arguments, tool results, or raw error messages into the constructed payload. The after-tool-call handler reduces error data to `error_present: true`.
+
+**Risk:** working directory, PIDs, session/run/call identifiers, and tool metadata can still expose workspace and operational details. The Android node does not need them for basic lifecycle status.
+
+**Required change:** Android adapter should construct its own allowlisted payload from scratch. Do not forward or spread the desktop plugin payload. Default to node ID, agent ID, event/state, timestamp, schema version, and random correlation ID only.
+
+### CDO-12 — Agent display-name lookup reads the OpenClaw configuration
+
+**Verified in supplied source:** the plugin reads `openclaw.json`, caches `agents.list` by file modification time, and maps session keys of the form `agent:<id>:...` to a display name/emoji. Session title is therefore an agent label, not necessarily a conversation title.
+
+**Risk:** malformed or unexpectedly large configuration files can cause synchronous reads/parsing in the plugin hook path; the lookup also adds configuration-derived metadata to telemetry.
+
+**Required change:** Android status reporting should not read or transmit the full OpenClaw agent configuration. If a display label is needed, use a bounded, locally configured label with strict length limits.
+
+### Manifest observation
+
+The supplied `openclaw.plugin.json` declares startup activation and an empty configuration schema with `additionalProperties: false`. This means the current plugin does not expose configuration fields for an Android-specific endpoint or authentication secret. Do not add Android transport configuration to the desktop plugin manifest as a shortcut; keep it in the separate Android profile.
+
+## Updated review status
+
+- Complete supplied plugin runtime: statically reviewed.
+- Transport destination: verified loopback-only in the supplied runtime.
+- Transport receiver authentication: absent in the supplied runtime; response-header check only.
+- Request timeout: configured to one second; full size/deadline bounds are not established.
+- Telemetry fields: enumerated; Android should use a separate minimal schema.
+- Plugin manifest: supplied and reviewed.
+- JSON utilities: still partial; the supplied output ends partway through the module.
+- Tests: the user's `rg` search returned no matching test paths; this does not establish that tests are absent. The test directory layout and runner still need inspection.
+- Android adapter and tests: not implemented or executed.
