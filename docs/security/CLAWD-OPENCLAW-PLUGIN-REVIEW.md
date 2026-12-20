@@ -203,3 +203,38 @@ The supplied `openclaw.plugin.json` declares startup activation and an empty con
 - JSON utilities: still partial; the supplied output ends partway through the module.
 - Tests: the user's `rg` search returned no matching test paths; this does not establish that tests are absent. The test directory layout and runner still need inspection.
 - Android adapter and tests: not implemented or executed.
+
+
+## Focused regression test results — 2026-12-19
+
+The user ran the following focused test commands from the local `clawd-on-desk` checkout at the previously reported commit `74f717a1`. The results below are transcribed from the user's terminal output; they have not been independently rerun by this documentation update.
+
+| Suite | Passed | Failed | Duration |
+|---|---:|---:|---:|
+| `test/openclaw-install.test.js` | 12 | 0 | 442.13 ms |
+| `test/openclaw-plugin.test.js` | 19 | 0 | 646.75 ms |
+| `test/local-port-clients.test.js` | 7 | 0 | 1,831.65 ms |
+| **Total** | **38** | **0** | — |
+
+### What these tests establish
+
+- Installer tests cover skip behavior when OpenClaw/config is absent, no config creation during startup sync, strict-JSON linking, idempotence, stale absolute path migration, include-directive fallback, opt-in CLI fallback, and unregister behavior.
+- Runtime tests cover plugin registration without SDK imports, absence of `child_process`, redaction of tool payload/result/error strings, agent display-name lookup and cache behavior, session-title normalization, and lifecycle event mapping/debouncing.
+- Local-port tests cover shared dynamic-port semantics, stale-owner rejection, client migration, restart hints, and recovery behavior across several integrations.
+
+### Important limitations
+
+- These are focused regression suites, not the complete repository test suite.
+- Passing tests do not resolve the ownership concern in CDO-01: the existing test explicitly treats a stale absolute path with the basename `openclaw-plugin` as managed. That behavior is currently tested, but its ownership semantics remain a security design concern.
+- Passing tests do not add receiver authentication to the desktop runtime or prove Android compatibility.
+- The local-port suite emitted Node's experimental `stripTypeScriptTypes` warning; it did not fail the suite.
+- No Android Gateway installation, Android adapter implementation, remote execution, or Kodachi integration was performed.
+
+### Updated validation status
+
+- Focused installer/runtime/local-port tests: **38 passed, 0 failed**, according to user-provided terminal output.
+- Full repository test suite: not yet run.
+- Static review findings CDO-01 through CDO-12: remain open unless separately fixed and verified.
+- Android adapter and Android device validation: not implemented.
+- OpenClaw Gateway installation: not performed.
+- Remote task execution: disabled/not implemented.
