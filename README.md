@@ -472,11 +472,12 @@ The 3D scene is designed to degrade gracefully when WebGL is unavailable. Test o
 
 ## 20. Android JARVIS execution node (architecture defined; deployment pending)
 
-The Android/Termux node is a separate mobile execution environment for persistent agent workloads. It does not replace Mission Control or modify Kodachi. The initial design uses a community Termux/OpenClaw hosting path, private authenticated access, loopback-first services, SSH key-only authentication, and explicit approval boundaries. The node is **designed only**; installation, gateway hosting, remote access, and device verification have not been performed.
+The Android/Termux node is a separate mobile execution environment for persistent agent workloads. It does not replace Mission Control or modify Kodachi. The current first milestone is local-only: no Gateway is installed, no remote access or SSH service is enabled, and remote task execution remains disabled. Any later private-network access must be authenticated, narrowly scoped, and independently verified. The node architecture is documented; installation and runtime verification have not been performed.
 
 - [Android JARVIS node specification](docs/ANDROID-JARVIS-NODE.md)
 - [Mobile node architecture](docs/architecture/android-mobile-node.md)
 - [Mobile node threat model](docs/security/android-mobile-node-threat-model.md)
 - [OCA installer audit — Samsung Galaxy Z Fold4](docs/security/OCA-INSTALLER-AUDIT-FOLD4.md)
+- [Clawd/OpenClaw plugin review — partial source audit](docs/security/CLAWD-OPENCLAW-PLUGIN-REVIEW.md)
 
 The OCA installer is not approved for blind one-command execution. Pin and review its scripts, disable unnecessary services, replace permissive network defaults, and complete the security acceptance checklist before installation. Official OpenClaw Android companion support and community Termux gateway hosting are documented as separate deployment models.
